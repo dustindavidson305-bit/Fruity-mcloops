@@ -101,6 +101,8 @@ label.lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1
 .cell.alt{background:#23233d;}
 .cell.barStart{margin-left:9px;}
 .cell.on{background:var(--orange);border-color:#ffb35c;box-shadow:0 0 9px rgba(255,140,26,.75);}
+.cell.on.velSoft{background:#8a4a00;border-color:#7a5a28;box-shadow:0 0 3px rgba(255,140,26,.35);}
+.cell.on.velAccent{background:#ffc46b;border-color:#ffe1a1;box-shadow:0 0 16px rgba(255,180,60,1);}
 .cell.mel{color:#ffd166;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .cell.now{outline:2px solid var(--cyan);outline-offset:-1px;}
 .cell.on.now{outline-color:#fff;}
@@ -219,7 +221,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 </div>
 
 <h1>🍊 <span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-<div class="tagline">4-deck DJ workstation • scratch • step sequencer • mixer • dubstep machine • v2.4</div>
+<div class="tagline">4-deck DJ workstation • scratch • step sequencer • mixer • dubstep machine • v2.5</div>
 <nav id="jumpNav">
   <a href="#deckPanel">🎧 Decks</a><a href="#fxPanel">🎛️ FX Rack</a><a href="#libPanel">🎹 Library</a>
   <a href="#mySoundsPanel">🎧 My Sounds</a><a href="#labPanel">🎚️ Track Lab</a>
@@ -436,6 +438,10 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
     <button id="seqStopBtn" style="font-size:16px;padding:12px 18px;">⏹ STOP</button>
     <span id="barLabel">BAR 1/4</span>
     <label class="lbl" style="margin:0;"><input type="checkbox" id="echoOutChk" checked> 🔊 Echo-out on stop</label>
+    <label class="lbl" style="margin:0;">Tail
+      <input type="range" id="echoOutMs" min="500" max="6000" step="100" value="2600" style="width:90px;vertical-align:middle;">
+      <span id="echoOutMsVal" class="val">2.6s</span></label>
+    <button id="velModeBtn" class="small" title="Velocity mode (v2.5): when ON, tapping a lit step cycles its loudness — normal → accent → soft — instead of turning it off. Accents glow brighter, soft steps look dimmer.">🎚️ Velocity: OFF</button>
   </div>
   <div class="rowflex" style="margin-top:10px;">
     <label class="lbl" style="margin:0;">🔁 Loop length
@@ -449,7 +455,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
       </select></label>
     <span id="loopInfo" class="tabnote">Loop: 4 bars • 64 steps</span>
     <span class="note">The grid holds 8 bars (128 steps). Steps past the loop end stay saved, just dimmed — stretch the loop any time and they're still there.</span>
-    <span class="note">🎵 <b>Melody (v2.3+):</b> each track has a 🎵 dropdown — pick Rise, Arp, Walk… and its steps play different notes from the track's key &amp; scale instead of one pitch. The number on a step is its scale degree (+3 = three steps up the scale). <b>v2.4:</b> tap a lit melodic step to cycle its note up the scale, Shift-click (or right-click) to clear it, and hit 🎲 next to the dropdown to re-roll the melody. 🔊 Echo-out on stop lets the delay/reverb tail ring out when you hit STOP.</span>
+    <span class="note">🎵 <b>Melody (v2.3+):</b> each track has a 🎵 dropdown — pick Rise, Arp, Walk… and its steps play different notes from the track's key &amp; scale instead of one pitch. The number on a step is its scale degree (+3 = three steps up the scale). <b>v2.4:</b> tap a lit melodic step to cycle its note up the scale, Shift-click (or right-click) to clear it, and hit 🎲 next to the dropdown to re-roll the melody. 🔊 Echo-out on stop lets the delay/reverb tail ring out when you hit STOP. <b>v2.5:</b> 🎚️ Velocity mode — turn it on, then tap any lit step to cycle normal → accent (louder, brighter glow) → soft (quieter, dimmer). Re-rolled melodies now survive save/load, and the echo-out Tail slider sets how long the ring-out lasts (0.5–6 s).</span>
   </div>
   <details class="barTools">
     <summary>🧰 Bar tools — copy, fill &amp; clear bars (all tracks at once)</summary>
@@ -510,7 +516,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   </div>
 </div>
 
-<div class="note" style="text-align:center;">Fruity McLoops v2.4 — 117 built-in sounds synthesized live, 1–8 bar loops, a channel strip for every sound, per-step melodic notes you can tap to edit and re-roll, echo-out on stop, 4 DJ decks with stems, plus your own custom sounds. No samples were harmed. 🍊</div>
+<div class="note" style="text-align:center;">Fruity McLoops v2.5 — 117 built-in sounds synthesized live, 1–8 bar loops, a channel strip for every sound, per-step melodic notes you can tap to edit and re-roll, per-step velocity (soft / accent), echo-out on stop with an adjustable tail, 4 DJ decks with stems, plus your own custom sounds. No samples were harmed. 🍊</div>
 
 <!-- ================= DOWNLOADS ================= -->
 <div class="panel" id="dlPanel" data-fold="closed">
@@ -1721,11 +1727,16 @@ function buildSeqFxBuses(c, dest){
    headless tests can call it without a timer).
    ============================================================ */
 const ECHO_OUT = { feedback: 0.62, holdMs: 2600, restoreFeedback: 0.38 };
-function applyEchoOut(buses, t){
+/* v2.5: holdMs is now overridable — the tail length follows the
+   echoOutMs DJ setting (500–6000 ms); omitting it keeps the 2.6 s
+   default so old callers and the tests are unchanged. */
+function applyEchoOut(buses, t, holdMs){
   if (!buses || !buses.fb || !buses.fb.gain ||
       typeof buses.fb.gain.setTargetAtTime !== "function") return false;
   const now = (typeof t === "number" && isFinite(t)) ? t : 0;
-  const backAt = now + ECHO_OUT.holdMs / 1000;
+  const hold = (typeof holdMs === "number" && isFinite(holdMs) && holdMs > 0)
+    ? holdMs : ECHO_OUT.holdMs;
+  const backAt = now + hold / 1000;
   buses.fb.gain.setTargetAtTime(ECHO_OUT.feedback, now, 0.05);
   buses.fb.gain.setTargetAtTime(ECHO_OUT.restoreFeedback, backAt, 0.1);
   if (buses.delayWet && buses.delayWet.gain &&
@@ -1788,7 +1799,8 @@ function mkTrack(sound, steps){
   const t = { sound: sound, steps: steps || new Array(MAX_STEPS).fill(false),
     volume: 0.9, pan: 0, mute: false, solo: false,
     morph: 0, morphTarget: "", tone: defaultTone(), chan: defaultChannel(),
-    notes: defaultNotes(), melody: "off" };
+    notes: defaultNotes(), melody: "off", melodySeed: undefined,
+    vel: defaultVelocities() };
   if (t.steps.length < MAX_STEPS)
     t.steps = t.steps.concat(new Array(MAX_STEPS - t.steps.length).fill(false));
   return Object.assign(t, defaultTrackPitch());
@@ -1814,7 +1826,12 @@ function serializeProject(state){
         morph: clamp(Math.round(t.morph || 0), 0, 100),
         morphTarget: (typeof t.morphTarget === "string") ? t.morphTarget : "",
         melody: (typeof t.melody === "string" && MELODY_PATTERNS[t.melody]) ? t.melody : "off",
+        /* v2.5: the re-rolled melody seed survives save/load, so a 🎲
+           roll is no longer lost when the project reloads. */
+        melodySeed: (typeof t.melodySeed === "number" && isFinite(t.melodySeed))
+          ? (t.melodySeed | 0) : undefined,
         notes: notesToPairs(t.notes),
+        vel: velocitiesToPairs(t.vel),
         tone: tn
       };
     })
@@ -1840,7 +1857,10 @@ function parseProject(json){
       morphTarget: (typeof t.morphTarget === "string" &&
         (SOUNDS[t.morphTarget] || t.morphTarget === MP3_SOUND || t.morphTarget.indexOf("custom:") === 0)) ? t.morphTarget : "",
       melody: (typeof t.melody === "string" && MELODY_PATTERNS[t.melody]) ? t.melody : "off",
+      melodySeed: (typeof t.melodySeed === "number" && isFinite(t.melodySeed))
+        ? (t.melodySeed | 0) : undefined,
       notes: pairsToNotes(t.notes),
+      vel: pairsToVelocities(t.vel),
       tone: sanitizeTone(t.tone)
     }, sanitizeTrackPitch(t)))
   };
@@ -2075,6 +2095,84 @@ function pairsToNotes(pairs){
   });
   return notes;
 }
+/* ============================================================
+   v2.5 — STEP VELOCITY.
+   Every track carries vel[128]: per-step loudness, 0 = soft
+   (0.45x), 1 = normal (1x, the default — old projects sound the
+   same), 2 = accent (1.5x). cycleStepVelocity walks a lit step
+   normal -> accent -> soft -> normal. Storage is sparse pairs
+   like notes (only non-normal levels are written to the file).
+   Bar tools copy/clear/fill velocities alongside the steps so a
+   copied bar keeps its accents.
+   ============================================================ */
+const VEL_LEVELS = [0.45, 1, 1.5];
+const VEL_NAMES = ["soft", "normal", "accent"];
+function defaultVelocities(){ return new Array(MAX_STEPS).fill(1); }
+function sanitizeVelocities(vel){
+  const out = defaultVelocities();
+  if (!Array.isArray(vel)) return out;
+  for (let i = 0; i < Math.min(vel.length, MAX_STEPS); i++){
+    const v = Math.round(+vel[i]);
+    out[i] = (v === 0 || v === 1 || v === 2) ? v : 1;
+  }
+  return out;
+}
+function velocityAtStep(tr, step){
+  if (!tr || !Array.isArray(tr.vel)) return 1;
+  const v = Math.round(+tr.vel[step]);
+  return (v === 0 || v === 1 || v === 2) ? v : 1;
+}
+function velocityGain(tr, step){ return VEL_LEVELS[velocityAtStep(tr, step)]; }
+function cycleStepVelocity(tr, step){
+  if (!tr || !Array.isArray(tr.vel) ||
+      step == null || step < 0 || step >= MAX_STEPS) return 1;
+  const next = (velocityAtStep(tr, step) + 1) % 3;
+  tr.vel[step] = next;
+  return next;
+}
+/* sparse pairs for project files: only non-normal levels are stored */
+function velocitiesToPairs(vel){
+  const out = [];
+  if (!Array.isArray(vel)) return out;
+  for (let i = 0; i < Math.min(vel.length, MAX_STEPS); i++){
+    let v = Math.round(+vel[i]);
+    if (!isFinite(v)) v = 1;
+    if (v === 0 || v === 2) out.push([i, v]);
+  }
+  return out;
+}
+function pairsToVelocities(pairs){
+  const vel = defaultVelocities();
+  if (!Array.isArray(pairs)) return vel;
+  pairs.forEach(p => {
+    if (!Array.isArray(p) || p.length < 2) return;
+    const s = Math.round(+p[0]), v = Math.round(+p[1]);
+    if (isFinite(s) && isFinite(v) && s >= 0 && s < MAX_STEPS &&
+        (v === 0 || v === 1 || v === 2)) vel[s] = v;
+  });
+  return vel;
+}
+function copyBarVel(vel, fromBar, toBar){
+  const out = sanitizeVelocities(vel);
+  fromBar = clamp(Math.round(+fromBar) || 0, 0, MAX_BARS - 1);
+  toBar = clamp(Math.round(+toBar) || 0, 0, MAX_BARS - 1);
+  for (let i = 0; i < STEPS_PER_BAR; i++)
+    out[toBar * STEPS_PER_BAR + i] = velocityAtStep({ vel: vel }, fromBar * STEPS_PER_BAR + i);
+  return out;
+}
+function clearBarVel(vel, bar){
+  const out = sanitizeVelocities(vel);
+  bar = clamp(Math.round(+bar) || 0, 0, MAX_BARS - 1);
+  for (let i = 0; i < STEPS_PER_BAR; i++) out[bar * STEPS_PER_BAR + i] = 1;
+  return out;
+}
+function fillLoopVel(vel, bar, bars){
+  let out = sanitizeVelocities(vel);
+  bar = clamp(Math.round(+bar) || 0, 0, MAX_BARS - 1);
+  const n = sanitizeLoopBars(bars);
+  for (let b = 0; b < n; b++) if (b !== bar) out = copyBarVel(out, bar, b);
+  return out;
+}
 /* Per-track tone shaping defaults: neutral = sound passes unchanged. */
 function defaultTone(){
   return { cutoff: 18000, resonance: 0.7, drive: 0, attack: 1, decay: 1 };
@@ -2179,6 +2277,16 @@ function playTrackSound(c, dest, t, tr, mp3Buffer, opts){
     out = g;
   }
   const m = clamp(Math.round(tr.morph || 0), 0, 100) / 100;
+  /* v2.5: step velocity — scale the hit before it reaches the
+     track chain, so accents and ghost notes survive morph, tone
+     and the channel strip. Normal velocity (1x) skips the node. */
+  const vg = (opts.velGain != null && isFinite(opts.velGain)) ? +opts.velGain : 1;
+  if (vg !== 1){
+    const v = c.createGain();
+    v.gain.value = vg;
+    v.connect(out);
+    out = v;
+  }
   if (m > 0 && tr.morphTarget && tr.morphTarget !== tr.sound){
     const ga = c.createGain(); ga.gain.value = 1 - m; ga.connect(out);
     const gb = c.createGain(); gb.gain.value = m; gb.connect(out);
@@ -2255,7 +2363,7 @@ function syncRate(aBpm, deckBpm){
    v2.1 DJ WORKSTATION + SAMPLING — pure helpers.
    ============================================================ */
 const DJ_SETTINGS_KEY = "fm_dj_settings_v1";
-const DEFAULT_DJ_SETTINGS = { xfCurve: "smooth", pitchRange: 16, quantize: true, limiter: true, echoOut: true };
+const DEFAULT_DJ_SETTINGS = { xfCurve: "smooth", pitchRange: 16, quantize: true, limiter: true, echoOut: true, echoOutMs: 2600 };
 function sanitizeDJSettings(o){
   o = o || {};
   return {
@@ -2263,7 +2371,9 @@ function sanitizeDJSettings(o){
     pitchRange: [8, 16, 50].indexOf(+o.pitchRange) >= 0 ? +o.pitchRange : 16,
     quantize: o.quantize !== false,
     limiter: o.limiter !== false,
-    echoOut: o.echoOut !== false
+    echoOut: o.echoOut !== false,
+    /* v2.5: echo-out tail length, 0.5–6 s, default 2.6 s */
+    echoOutMs: clamp(Math.round(+o.echoOutMs) || 2600, 500, 6000)
   };
 }
 /* 3-band EQ: slider -50..50 -> dB. Bottom of travel is a full kill. */
@@ -2381,6 +2491,10 @@ if (typeof module !== "undefined" && module.exports){
     noteAtStep, stepRootFreq, stepPitchFactor, applyMelodyPattern,
     rerollMelody, cycleStepDegree,
     notesToPairs, pairsToNotes,
+    VEL_LEVELS, VEL_NAMES, defaultVelocities, sanitizeVelocities,
+    velocityAtStep, velocityGain, cycleStepVelocity,
+    velocitiesToPairs, pairsToVelocities,
+    copyBarVel, clearBarVel, fillLoopVel,
     LOOP_BARS_OPTIONS, MAX_BARS, STEPS_PER_BAR, MAX_STEPS, sanitizeLoopBars,
     loopStepsFor, barOfStep, stepInLoop, copyBarSteps, clearBarSteps,
     fillLoopFromBar, defaultChannel, sanitizeChannel, applyChannelToChain,
@@ -3343,6 +3457,9 @@ function wireDjSettings(){
   });
 }
 let prevStep = -1;
+/* v2.5: velocity edit mode — when on, tapping a lit step cycles its
+   velocity instead of toggling it off. */
+let velMode = false;
 function stepDur(){ return 60 / bpm / 4; }
 const LONG_FX = ["riser","downlifter","impact","sweep","vinyl","revcymbal","ufo","siren"];
 function soundOpts(tr, step, sd){
@@ -3359,6 +3476,8 @@ function soundOpts(tr, step, sd){
   /* v2.3: per-step melodic notes — degree 0 is the old track-root pitch */
   o.pitchFactor = stepPitchFactor(tr, step);
   o.freq = stepRootFreq(tr, step);
+  /* v2.5: per-step velocity (soft / normal / accent) */
+  o.velGain = velocityGain(tr, step);
   return o;
 }
 function trackAudible(tr){
@@ -3413,8 +3532,10 @@ function stopSeq(){
   $("seqPlayBtn").textContent = "▶ PLAY";
   $("barLabel").textContent = "BAR 1/" + loopBars;
   /* v2.4: echo-out — let the delay/reverb tails ring instead of
-     cutting dead when the sequencer stops. */
-  if (djSettings.echoOut && ctx && N.seqFx) applyEchoOut(N.seqFx, ctx.currentTime);
+     cutting dead when the sequencer stops.
+     v2.5: the tail length follows the echoOutMs DJ setting. */
+  if (djSettings.echoOut && ctx && N.seqFx)
+    applyEchoOut(N.seqFx, ctx.currentTime, djSettings.echoOutMs);
 }
 function highlightStep(s){
   if (prevStep >= 0){
@@ -3543,6 +3664,7 @@ function trackRowEl(tr){
     tr.steps.fill(false);
     tr.notes = defaultNotes(); tr.melody = "off";
     tr.melodySeed = undefined; tr.notesEdited = false;
+    tr.vel = defaultVelocities();
     renderTracks(); autosave();
   });
   const bX = document.createElement("button"); bX.textContent = "✕";
@@ -3559,7 +3681,13 @@ function trackRowEl(tr){
     c.className = "cell" + (Math.floor(i / 4) % 2 ? " alt" : "") + (i % 16 === 0 && i > 0 ? " barStart" : "") +
       (i >= loopStepsFor(loopBars) ? " outLoop" : "");
     c.dataset.step = i;
-    if (tr.steps[i]) c.classList.add("on");
+    if (tr.steps[i]){
+      c.classList.add("on");
+      /* v2.5: velocity shows on the cell — soft is dimmer, accent glows harder */
+      const v = velocityAtStep(tr, i);
+      if (v === 0) c.classList.add("velSoft");
+      else if (v === 2) c.classList.add("velAccent");
+    }
     /* v2.3: show the scale degree on melodic steps */
     const deg = noteAtStep(tr, i);
     if (tr.steps[i] && deg !== 0){
@@ -3567,6 +3695,16 @@ function trackRowEl(tr){
       c.textContent = (deg > 0 ? "+" : "") + deg;
     }
     c.addEventListener("click", (ev) => {
+      /* v2.5: velocity mode — tap a lit step to cycle
+         normal -> accent -> soft -> normal; unlit steps still
+         turn on at normal velocity. */
+      if (velMode && tr.steps[i]){
+        const nv = cycleStepVelocity(tr, i);
+        status(tr.sound + " step " + (i + 1) + ": " + VEL_NAMES[nv] +
+          " (" + VEL_LEVELS[nv] + "x)");
+        renderTracks(); autosave();
+        return;
+      }
       /* v2.4: per-step note editor — tap a lit melodic step to cycle
          its note up the scale (wraps from the octave back to the
          root); Shift-click (or right-click) clears the step. Manual
@@ -4340,11 +4478,41 @@ function wire(){
   $("seqStopBtn").addEventListener("click", stopSeq);
   /* v2.4: echo-out toggle (persisted with the DJ settings) */
   const echoChk = $("echoOutChk");
+  const echoMs = $("echoOutMs");
+  const echoMsVal = $("echoOutMsVal");
+  const syncEchoMs = () => {
+    if (echoMs){
+      echoMs.value = String(djSettings.echoOutMs);
+      echoMs.disabled = !djSettings.echoOut;
+      if (echoMsVal) echoMsVal.textContent = (djSettings.echoOutMs / 1000).toFixed(1) + "s";
+    }
+  };
   if (echoChk){
     echoChk.checked = djSettings.echoOut !== false;
     echoChk.addEventListener("change", () => {
-      djSettings.echoOut = echoChk.checked; saveDjSettings();
+      djSettings.echoOut = echoChk.checked; saveDjSettings(); syncEchoMs();
       status(echoChk.checked ? "Echo-out on stop: ON 🔊" : "Echo-out on stop: OFF");
+    });
+  }
+  /* v2.5: echo-out tail length (persisted with the DJ settings) */
+  if (echoMs){
+    syncEchoMs();
+    echoMs.addEventListener("input", () => {
+      djSettings.echoOutMs = clamp(Math.round(+echoMs.value) || 2600, 500, 6000);
+      saveDjSettings(); syncEchoMs();
+    });
+  }
+  /* v2.5: velocity edit mode toggle */
+  const velBtn = $("velModeBtn");
+  if (velBtn){
+    velBtn.addEventListener("click", () => {
+      velMode = !velMode;
+      velBtn.textContent = velMode ? "🎚️ Velocity: ON" : "🎚️ Velocity: OFF";
+      velBtn.style.background = velMode ? "var(--orange)" : "";
+      velBtn.style.color = velMode ? "#1a0d00" : "";
+      status(velMode
+        ? "Velocity mode ON — tap a lit step to cycle normal → accent → soft."
+        : "Velocity mode OFF — taps toggle steps again.");
     });
   }
   $("bpm").addEventListener("input", () => { bpm = +$("bpm").value; syncFxLabels(); if (ctx) applyFx(); autosave(); });
@@ -4368,18 +4536,18 @@ function wire(){
   $("barTo").value = "1";
   $("copyBarBtn").addEventListener("click", () => {
     const f = +$("barFrom").value, tt = +$("barTo").value;
-    tracks.forEach(tr => tr.steps = copyBarSteps(tr.steps, f, tt));
+    tracks.forEach(tr => { tr.steps = copyBarSteps(tr.steps, f, tt); tr.vel = copyBarVel(tr.vel, f, tt); });
     renderTracks(); autosave();
     status("Copied bar " + (f + 1) + " into bar " + (tt + 1) + " on every track.");
   });
   $("fillLoopBtn").addEventListener("click", () => {
-    tracks.forEach(tr => tr.steps = fillLoopFromBar(tr.steps, 0, loopBars));
+    tracks.forEach(tr => { tr.steps = fillLoopFromBar(tr.steps, 0, loopBars); tr.vel = fillLoopVel(tr.vel, 0, loopBars); });
     renderTracks(); autosave();
     status("Filled the " + loopBars + "-bar loop from bar 1 on every track.");
   });
   $("clearBarBtn").addEventListener("click", () => {
     const b = +$("barClearSel").value;
-    tracks.forEach(tr => tr.steps = clearBarSteps(tr.steps, b));
+    tracks.forEach(tr => { tr.steps = clearBarSteps(tr.steps, b); tr.vel = clearBarVel(tr.vel, b); });
     renderTracks(); autosave();
     status("Cleared bar " + (b + 1) + " on every track.");
   });

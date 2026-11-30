@@ -11,14 +11,11 @@ off here, and add at least one new idea each week.
   and phase (builds on the existing `syncRate` helper).
 - [ ] More demo songs — keep growing the Downloads page (8 in v2.3).
 - [ ] More sounds / instruments — keep growing the synthesized library
-  (117 sounds in v2.4, zero samples).
-- [ ] Melody seed in project files — save each track's re-rolled melody seed
-  so a 🎲 re-roll survives save/load instead of falling back to the
-  deterministic seed (v2.4 keeps the seed in memory only).
-- [ ] Echo-out length control — let the echo-out tail time (currently a
-  fixed 2.6 s) follow the delay-time slider or a dedicated knob.
-- [ ] Step velocity — per-step loudness (tap a lit step twice to cycle
-  soft → normal → accent) for more human grooves.
+  (117 sounds in v2.5, zero samples).
+- [ ] Step probability — per-step chance a hit plays (e.g. 25/50/75%),
+  same edit-mode pattern as v2.5 velocity, for generative grooves.
+- [ ] Humanize timing — per-track random micro-timing + velocity jitter
+  on playback, so programmed patterns breathe like a live player.
 
 ## Shipped
 
@@ -38,3 +35,8 @@ off here, and add at least one new idea each week.
   lit melodic step to cycle its scale degree up the scale and wrap from
   the octave to the root; Shift-click/right-click clears; hand edits
   stick until the pattern is re-applied), PWA cache bump.
+- [x] v2.5 — step velocity (per-step soft / normal / accent loudness via
+  a 🎚️ Velocity edit mode, visible on the cells, saved in project files,
+  bar tools carry it), melody seed saved in project files (a 🎲 re-roll
+  now survives save/load), echo-out tail length control (0.5–6 s slider,
+  persisted in DJ settings), PWA cache bump.

@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v2.4 in-app version text is 2.4",
-  html.includes("v2.4") && html.includes("Fruity McLoops v2.4 — 117 built-in sounds") &&
-  html.includes("dubstep machine • v2.4"));
+check("v2.5 in-app version text is 2.5",
+  html.includes("v2.5") && html.includes("Fruity McLoops v2.5 — 117 built-in sounds") &&
+  html.includes("dubstep machine • v2.5"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -712,7 +712,7 @@ check("v2.4 ECHO_OUT constants sane",
   check("v2.4 applyEchoOut rejects missing buses",
     FM.applyEchoOut(null, 0) === false && FM.applyEchoOut({}, 0) === false);
   check("v2.4 stopSeq wires echo-out + toggle exists",
-    html.includes("applyEchoOut(N.seqFx, ctx.currentTime)") &&
+    html.includes("applyEchoOut(N.seqFx, ctx.currentTime") &&
     html.includes("echoOutChk") && html.includes("Echo-out on stop"));
   check("v2.4 echoOut defaults on and sanitizes",
     FM.DEFAULT_DJ_SETTINGS.echoOut === true &&
@@ -763,9 +763,121 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v2.4 PWA cache bumped to v2.4",
+check("v2.5 PWA cache bumped to v2.5",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v2.4"));
+    .includes("fruity-mcloops-v2.5"));
+
+/* ---------- v2.5: step velocity ---------- */
+check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
+  JSON.stringify(FM.VEL_LEVELS) === JSON.stringify([0.45, 1, 1.5]) &&
+  JSON.stringify(FM.VEL_NAMES) === JSON.stringify(["soft", "normal", "accent"]));
+check("v2.5 defaultVelocities is 128 normal levels",
+  FM.defaultVelocities().length === 128 && FM.defaultVelocities().every(v => v === 1));
+check("v2.5 sanitizeVelocities clamps junk + pads to 128",
+  FM.sanitizeVelocities([0, 2, 9, -1, "x"]).length === 128 &&
+  FM.sanitizeVelocities([0, 2, 9, -1, "x"])[0] === 0 &&
+  FM.sanitizeVelocities([0, 2, 9, -1, "x"])[1] === 2 &&
+  FM.sanitizeVelocities([0, 2, 9, -1, "x"])[2] === 1 &&
+  FM.sanitizeVelocities([0, 2, 9, -1, "x"])[3] === 1 &&
+  FM.sanitizeVelocities(null).every(v => v === 1));
+{
+  const tr = FM.mkTrack("kick");
+  check("v2.5 mkTrack carries 128 normal velocities",
+    Array.isArray(tr.vel) && tr.vel.length === 128 && tr.vel.every(v => v === 1));
+  check("v2.5 velocityAtStep / velocityGain default to normal",
+    FM.velocityAtStep(tr, 0) === 1 && FM.velocityGain(tr, 0) === 1);
+  check("v2.5 cycleStepVelocity walks normal -> accent -> soft -> normal",
+    FM.cycleStepVelocity(tr, 0) === 2 && FM.velocityGain(tr, 0) === 1.5 &&
+    FM.cycleStepVelocity(tr, 0) === 0 && FM.velocityGain(tr, 0) === 0.45 &&
+    FM.cycleStepVelocity(tr, 0) === 1 && FM.velocityGain(tr, 0) === 1);
+  check("v2.5 cycleStepVelocity ignores out-of-range steps",
+    FM.cycleStepVelocity(tr, -1) === 1 && FM.cycleStepVelocity(tr, 999) === 1);
+  check("v2.5 velocities sparse pairs round-trip",
+    JSON.stringify(FM.pairsToVelocities(FM.velocitiesToPairs(
+      (() => { const v = FM.defaultVelocities(); v[0] = 2; v[7] = 0; return v; })()
+    ))) === JSON.stringify((() => { const v = FM.defaultVelocities(); v[0] = 2; v[7] = 0; return v; })()));
+  check("v2.5 velocitiesToPairs stores only non-normal levels",
+    JSON.stringify(FM.velocitiesToPairs(
+      (() => { const v = FM.defaultVelocities(); v[3] = 2; v[9] = 0; return v; })()
+    )) === JSON.stringify([[3, 2], [9, 0]]));
+  const base = FM.defaultVelocities(); base[0] = 2; base[4] = 0;
+  check("v2.5 copyBarVel copies bar 1 into bar 4",
+    FM.copyBarVel(base, 0, 3)[48] === 2 && FM.copyBarVel(base, 0, 3)[52] === 0 &&
+    FM.copyBarVel(base, 0, 3)[0] === 2);
+  check("v2.5 copyBarVel does not mutate the input", base[48] === 1);
+  check("v2.5 clearBarVel resets only that bar",
+    FM.clearBarVel(FM.copyBarVel(base, 0, 3), 3)[48] === 1 &&
+    FM.clearBarVel(FM.copyBarVel(base, 0, 3), 3)[0] === 2);
+  const filled = FM.fillLoopVel(base, 0, 2);
+  check("v2.5 fillLoopVel fills bar 2 from bar 1, not bar 3",
+    filled[16] === 2 && filled[20] === 0 && filled[32] === 1);
+  /* project round-trip: velocity + melody seed survive; old files default */
+  const vtr = FM.mkTrack("pluck", FM.pattern("x...x...x...x...", "................", "................", "................"));
+  vtr.melody = "random"; vtr.melodySeed = 424242;
+  vtr.notes = FM.applyMelodyPattern(vtr, "random", 424242);
+  FM.cycleStepVelocity(vtr, 0); /* accent on the downbeat */
+  FM.cycleStepVelocity(vtr, 4); FM.cycleStepVelocity(vtr, 4); /* soft on step 5 */
+  const vst = { bpm: 120, swing: 0, loopBars: 4, fx: Object.assign({}, FM.DEFAULT_FX), tracks: [vtr] };
+  const vback = FM.parseProject(FM.serializeProject(vst)).tracks[0];
+  check("v2.5 velocity survives project round-trip",
+    vback.vel[0] === 2 && vback.vel[4] === 0 && vback.vel[8] === 1);
+  check("v2.5 melody seed survives project round-trip",
+    vback.melodySeed === 424242 && vback.melody === "random" &&
+    JSON.stringify(vback.notes) === JSON.stringify(vtr.notes));
+  const oldFile = FM.parseProject(JSON.stringify({ app: "FruityMcLoops", version: 4, bpm: 120, swing: 0,
+    loopBars: 4, fx: FM.DEFAULT_FX,
+    tracks: [{ sound: "kick", steps: "x".padEnd(128, ".") }] })).tracks[0];
+  check("v2.5 old project without vel/seed loads with normal velocities + no seed",
+    oldFile.vel.every(v => v === 1) && oldFile.melodySeed === undefined);
+  /* playback: velocity gain scales the hit (stub ctx) */
+  const fctx = fakeCtx(), dest = fakeNode();
+  const plain = FM.mkTrack("kick");
+  check("v2.5 playTrackSound with velGain 1 plays",
+    FM.playTrackSound(fctx, dest, 0, plain, null, { velGain: 1 }) === true);
+  const acc = FM.mkTrack("kick");
+  check("v2.5 playTrackSound with accent velGain plays",
+    FM.playTrackSound(fctx, dest, 0, acc, null, { velGain: 1.5 }) === true);
+  const soft = FM.mkTrack("kick");
+  check("v2.5 playTrackSound with soft velGain plays",
+    FM.playTrackSound(fctx, dest, 0, soft, null, { velGain: 0.45 }) === true);
+  const morphed = FM.mkTrack("kick");
+  morphed.morph = 50; morphed.morphTarget = "snare";
+  check("v2.5 playTrackSound morph + velGain plays",
+    FM.playTrackSound(fctx, dest, 0, morphed, null, { velGain: 1.5 }) === true);
+}
+check("v2.5 velocity UI exists (mode button, CSS classes, click wiring)",
+  html.includes('id="velModeBtn"') && html.includes("Velocity: OFF") &&
+  html.includes("velSoft") && html.includes("velAccent") &&
+  html.includes("cycleStepVelocity(tr, i)") && html.includes("velMode") &&
+  html.includes("🎚️ Velocity mode"));
+check("v2.5 bar tools carry velocity (copy / fill / clear)",
+  html.includes("copyBarVel(tr.vel") && html.includes("fillLoopVel(tr.vel") &&
+  html.includes("clearBarVel(tr.vel"));
+
+/* ---------- v2.5: echo-out tail length ---------- */
+check("v2.5 echoOutMs defaults to 2600 and sanitizes",
+  FM.DEFAULT_DJ_SETTINGS.echoOutMs === 2600 &&
+  FM.sanitizeDJSettings({}).echoOutMs === 2600 &&
+  FM.sanitizeDJSettings({ echoOutMs: 100 }).echoOutMs === 500 &&
+  FM.sanitizeDJSettings({ echoOutMs: 99999 }).echoOutMs === 6000 &&
+  FM.sanitizeDJSettings({ echoOutMs: 1200 }).echoOutMs === 1200);
+{
+  const calls = [];
+  const rec = { gain: { setTargetAtTime(v, t, tc){ calls.push([v, t, tc]); return this; } } };
+  const full = { fb: rec, delayWet: rec, revWet: rec };
+  check("v2.5 applyEchoOut with custom tail restores at t + holdMs",
+    FM.applyEchoOut(full, 10, 1200) === true &&
+    calls.some(c => c[0] === FM.ECHO_OUT.restoreFeedback && Math.abs(c[1] - 11.2) < 1e-9),
+    "calls=" + JSON.stringify(calls));
+  check("v2.5 applyEchoOut without tail still uses the 2.6 s default",
+    FM.applyEchoOut(full, 20) === true &&
+    calls.some(c => c[0] === FM.ECHO_OUT.restoreFeedback && Math.abs(c[1] - 22.6) < 1e-9));
+  check("v2.5 stopSeq passes the DJ tail setting",
+    html.includes("applyEchoOut(N.seqFx, ctx.currentTime, djSettings.echoOutMs)"));
+}
+check("v2.5 echo tail slider UI exists",
+  html.includes('id="echoOutMs"') && html.includes('id="echoOutMsVal"') &&
+  html.includes("echoOutMs") && html.includes("Tail"));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
