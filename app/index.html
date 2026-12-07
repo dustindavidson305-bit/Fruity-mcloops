@@ -103,6 +103,8 @@ label.lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1
 .cell.on{background:var(--orange);border-color:#ffb35c;box-shadow:0 0 9px rgba(255,140,26,.75);}
 .cell.on.velSoft{background:#8a4a00;border-color:#7a5a28;box-shadow:0 0 3px rgba(255,140,26,.35);}
 .cell.on.velAccent{background:#ffc46b;border-color:#ffe1a1;box-shadow:0 0 16px rgba(255,180,60,1);}
+.cell.on.prob{border-style:dashed;color:#1a0d00;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.cell.on.prob75{opacity:.85;}.cell.on.prob50{opacity:.62;}.cell.on.prob25{opacity:.42;}
 .cell.mel{color:#ffd166;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .cell.now{outline:2px solid var(--cyan);outline-offset:-1px;}
 .cell.on.now{outline-color:#fff;}
@@ -221,7 +223,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 </div>
 
 <h1>🍊 <span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-<div class="tagline">4-deck DJ workstation • scratch • step sequencer • mixer • dubstep machine • v2.5</div>
+<div class="tagline">4-deck DJ workstation • scratch • step sequencer • mixer • dubstep machine • v2.6</div>
 <nav id="jumpNav">
   <a href="#deckPanel">🎧 Decks</a><a href="#fxPanel">🎛️ FX Rack</a><a href="#libPanel">🎹 Library</a>
   <a href="#mySoundsPanel">🎧 My Sounds</a><a href="#labPanel">🎚️ Track Lab</a>
@@ -441,6 +443,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
     <label class="lbl" style="margin:0;">Tail
       <input type="range" id="echoOutMs" min="500" max="6000" step="100" value="2600" style="width:90px;vertical-align:middle;">
       <span id="echoOutMsVal" class="val">2.6s</span></label>
+    <button id="probModeBtn" class="small" title="Chance mode (v2.6): when ON, tapping a lit step cycles how often it plays — 100% → 75% → 50% → 25%. Dashed, dimmer steps are the maybes.">🎯 Chance: OFF</button>
     <button id="velModeBtn" class="small" title="Velocity mode (v2.5): when ON, tapping a lit step cycles its loudness — normal → accent → soft — instead of turning it off. Accents glow brighter, soft steps look dimmer.">🎚️ Velocity: OFF</button>
   </div>
   <div class="rowflex" style="margin-top:10px;">
@@ -455,7 +458,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
       </select></label>
     <span id="loopInfo" class="tabnote">Loop: 4 bars • 64 steps</span>
     <span class="note">The grid holds 8 bars (128 steps). Steps past the loop end stay saved, just dimmed — stretch the loop any time and they're still there.</span>
-    <span class="note">🎵 <b>Melody (v2.3+):</b> each track has a 🎵 dropdown — pick Rise, Arp, Walk… and its steps play different notes from the track's key &amp; scale instead of one pitch. The number on a step is its scale degree (+3 = three steps up the scale). <b>v2.4:</b> tap a lit melodic step to cycle its note up the scale, Shift-click (or right-click) to clear it, and hit 🎲 next to the dropdown to re-roll the melody. 🔊 Echo-out on stop lets the delay/reverb tail ring out when you hit STOP. <b>v2.5:</b> 🎚️ Velocity mode — turn it on, then tap any lit step to cycle normal → accent (louder, brighter glow) → soft (quieter, dimmer). Re-rolled melodies now survive save/load, and the echo-out Tail slider sets how long the ring-out lasts (0.5–6 s).</span>
+    <span class="note">🎵 <b>Melody (v2.3+):</b> each track has a 🎵 dropdown — pick Rise, Arp, Walk… and its steps play different notes from the track's key &amp; scale instead of one pitch. The number on a step is its scale degree (+3 = three steps up the scale). <b>v2.4:</b> tap a lit melodic step to cycle its note up the scale, Shift-click (or right-click) to clear it, and hit 🎲 next to the dropdown to re-roll the melody. 🔊 Echo-out on stop lets the delay/reverb tail ring out when you hit STOP. <b>v2.5:</b> 🎚️ Velocity mode — turn it on, then tap any lit step to cycle normal → accent (louder, brighter glow) → soft (quieter, dimmer). Re-rolled melodies now survive save/load, and the echo-out Tail slider sets how long the ring-out lasts (0.5–6 s). <b>v2.6:</b> 🎯 Chance mode — tap a lit step to cycle 100% → 75% → 50% → 25% so grooves vary every loop, and each track's HUM slider adds human micro-timing + loudness jitter.</span>
   </div>
   <details class="barTools">
     <summary>🧰 Bar tools — copy, fill &amp; clear bars (all tracks at once)</summary>
@@ -516,7 +519,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   </div>
 </div>
 
-<div class="note" style="text-align:center;">Fruity McLoops v2.5 — 117 built-in sounds synthesized live, 1–8 bar loops, a channel strip for every sound, per-step melodic notes you can tap to edit and re-roll, per-step velocity (soft / accent), echo-out on stop with an adjustable tail, 4 DJ decks with stems, plus your own custom sounds. No samples were harmed. 🍊</div>
+<div class="note" style="text-align:center;">Fruity McLoops v2.6 — 117 built-in sounds synthesized live, 1–8 bar loops, a channel strip for every sound, per-step melodic notes you can tap to edit and re-roll, per-step velocity (soft / accent) and chance (25–100%), per-track humanize, echo-out on stop with an adjustable tail, 4 DJ decks with stems, plus your own custom sounds. No samples were harmed. 🍊</div>
 
 <!-- ================= DOWNLOADS ================= -->
 <div class="panel" id="dlPanel" data-fold="closed">
@@ -1800,7 +1803,7 @@ function mkTrack(sound, steps){
     volume: 0.9, pan: 0, mute: false, solo: false,
     morph: 0, morphTarget: "", tone: defaultTone(), chan: defaultChannel(),
     notes: defaultNotes(), melody: "off", melodySeed: undefined,
-    vel: defaultVelocities() };
+    vel: defaultVelocities(), prob: defaultProbabilities(), humanize: 0 };
   if (t.steps.length < MAX_STEPS)
     t.steps = t.steps.concat(new Array(MAX_STEPS - t.steps.length).fill(false));
   return Object.assign(t, defaultTrackPitch());
@@ -1832,6 +1835,8 @@ function serializeProject(state){
           ? (t.melodySeed | 0) : undefined,
         notes: notesToPairs(t.notes),
         vel: velocitiesToPairs(t.vel),
+        prob: probabilitiesToPairs(t.prob),
+        humanize: sanitizeHumanize(t.humanize),
         tone: tn
       };
     })
@@ -1861,6 +1866,8 @@ function parseProject(json){
         ? (t.melodySeed | 0) : undefined,
       notes: pairsToNotes(t.notes),
       vel: pairsToVelocities(t.vel),
+      prob: pairsToProbabilities(t.prob),
+      humanize: sanitizeHumanize(t.humanize),
       tone: sanitizeTone(t.tone)
     }, sanitizeTrackPitch(t)))
   };
@@ -2172,6 +2179,103 @@ function fillLoopVel(vel, bar, bars){
   const n = sanitizeLoopBars(bars);
   for (let b = 0; b < n; b++) if (b !== bar) out = copyBarVel(out, bar, b);
   return out;
+}
+/* ============================================================
+   v2.6 — STEP PROBABILITY + HUMANIZE.
+   prob[128]: percent chance a lit step fires each loop
+   (100 default = old behaviour). Chance mode cycles
+   100 -> 75 -> 50 -> 25 -> 100. Sparse-pair storage like vel.
+   humanize (0-100 per track): random micro-timing (up to
+   +/-35% of a step, capped 20 ms) + loudness jitter (up to
+   +/-25%) so programmed patterns breathe. 0 = metronome-exact.
+   ============================================================ */
+const PROB_LEVELS = [100, 75, 50, 25];
+function defaultProbabilities(){ return new Array(MAX_STEPS).fill(100); }
+function sanitizeProbabilities(prob){
+  const out = defaultProbabilities();
+  if (!Array.isArray(prob)) return out;
+  for (let i = 0; i < Math.min(prob.length, MAX_STEPS); i++){
+    const v = Math.round(+prob[i]);
+    out[i] = PROB_LEVELS.indexOf(v) >= 0 ? v : 100;
+  }
+  return out;
+}
+function probabilityAtStep(tr, step){
+  if (!tr || !Array.isArray(tr.prob)) return 100;
+  const v = Math.round(+tr.prob[step]);
+  return PROB_LEVELS.indexOf(v) >= 0 ? v : 100;
+}
+function cycleStepProbability(tr, step){
+  if (!tr || !Array.isArray(tr.prob) ||
+      step == null || step < 0 || step >= MAX_STEPS) return 100;
+  const idx = PROB_LEVELS.indexOf(probabilityAtStep(tr, step));
+  const next = PROB_LEVELS[(idx + 1) % PROB_LEVELS.length];
+  tr.prob[step] = next;
+  return next;
+}
+/* roll is 0..1 (injectable for tests); 100% always fires */
+function stepFires(tr, step, roll){
+  const p = probabilityAtStep(tr, step);
+  if (p >= 100) return true;
+  const r = (typeof roll === "number" && isFinite(roll)) ? roll : Math.random();
+  return r * 100 < p;
+}
+function probabilitiesToPairs(prob){
+  const out = [];
+  if (!Array.isArray(prob)) return out;
+  for (let i = 0; i < Math.min(prob.length, MAX_STEPS); i++){
+    const v = Math.round(+prob[i]);
+    if (PROB_LEVELS.indexOf(v) >= 0 && v !== 100) out.push([i, v]);
+  }
+  return out;
+}
+function pairsToProbabilities(pairs){
+  const prob = defaultProbabilities();
+  if (!Array.isArray(pairs)) return prob;
+  pairs.forEach(pr => {
+    if (!Array.isArray(pr) || pr.length < 2) return;
+    const st = Math.round(+pr[0]), v = Math.round(+pr[1]);
+    if (isFinite(st) && st >= 0 && st < MAX_STEPS &&
+        PROB_LEVELS.indexOf(v) >= 0) prob[st] = v;
+  });
+  return prob;
+}
+function copyBarProb(prob, fromBar, toBar){
+  const out = sanitizeProbabilities(prob);
+  fromBar = clamp(Math.round(+fromBar) || 0, 0, MAX_BARS - 1);
+  toBar = clamp(Math.round(+toBar) || 0, 0, MAX_BARS - 1);
+  for (let i = 0; i < STEPS_PER_BAR; i++)
+    out[toBar * STEPS_PER_BAR + i] = probabilityAtStep({ prob: prob }, fromBar * STEPS_PER_BAR + i);
+  return out;
+}
+function clearBarProb(prob, bar){
+  const out = sanitizeProbabilities(prob);
+  bar = clamp(Math.round(+bar) || 0, 0, MAX_BARS - 1);
+  for (let i = 0; i < STEPS_PER_BAR; i++) out[bar * STEPS_PER_BAR + i] = 100;
+  return out;
+}
+function fillLoopProb(prob, bar, bars){
+  let out = sanitizeProbabilities(prob);
+  bar = clamp(Math.round(+bar) || 0, 0, MAX_BARS - 1);
+  const n = sanitizeLoopBars(bars);
+  for (let b = 0; b < n; b++) if (b !== bar) out = copyBarProb(out, bar, b);
+  return out;
+}
+function sanitizeHumanize(v){
+  v = Math.round(+v);
+  return isFinite(v) ? clamp(v, 0, 100) : 0;
+}
+/* rng injectable for tests; returns timing offset (s) + gain multiplier */
+function humanizeHit(tr, stepDurSec, rng){
+  const amt = sanitizeHumanize(tr && tr.humanize) / 100;
+  if (!amt) return { offset: 0, gainMul: 1 };
+  const rand = (typeof rng === "function") ? rng : Math.random;
+  const sd = (typeof stepDurSec === "number" && stepDurSec > 0) ? stepDurSec : 0.125;
+  const maxOff = Math.min(0.02, sd * 0.35) * amt;
+  return {
+    offset: (rand() * 2 - 1) * maxOff,
+    gainMul: 1 + (rand() * 2 - 1) * 0.25 * amt
+  };
 }
 /* Per-track tone shaping defaults: neutral = sound passes unchanged. */
 function defaultTone(){
@@ -2495,6 +2599,11 @@ if (typeof module !== "undefined" && module.exports){
     velocityAtStep, velocityGain, cycleStepVelocity,
     velocitiesToPairs, pairsToVelocities,
     copyBarVel, clearBarVel, fillLoopVel,
+    PROB_LEVELS, defaultProbabilities, sanitizeProbabilities,
+    probabilityAtStep, cycleStepProbability, stepFires,
+    probabilitiesToPairs, pairsToProbabilities,
+    copyBarProb, clearBarProb, fillLoopProb,
+    sanitizeHumanize, humanizeHit,
     LOOP_BARS_OPTIONS, MAX_BARS, STEPS_PER_BAR, MAX_STEPS, sanitizeLoopBars,
     loopStepsFor, barOfStep, stepInLoop, copyBarSteps, clearBarSteps,
     fillLoopFromBar, defaultChannel, sanitizeChannel, applyChannelToChain,
@@ -3460,6 +3569,7 @@ let prevStep = -1;
 /* v2.5: velocity edit mode — when on, tapping a lit step cycles its
    velocity instead of toggling it off. */
 let velMode = false;
+let probMode = false; /* v2.6: chance edit mode */
 function stepDur(){ return 60 / bpm / 4; }
 const LONG_FX = ["riser","downlifter","impact","sweep","vinyl","revcymbal","ufo","siren"];
 function soundOpts(tr, step, sd){
@@ -3501,8 +3611,13 @@ function scheduleStep(s, t){
   const tt = t + (s % 2 === 1 ? (swing / 100) * sd : 0);
   tracks.forEach(tr => {
     if (!tr.steps[s] || !trackAudible(tr)) return;
+    if (!stepFires(tr, s)) return; /* v2.6: chance steps may sit out */
     const n = trackNodes.get(tr.id);
-    if (n) playTrackSound(ctx, n.input, tt, tr, mp3.buffer, soundOpts(tr, s, sd));
+    if (!n) return;
+    const hz = humanizeHit(tr, sd);
+    const o = soundOpts(tr, s, sd);
+    o.velGain = (o.velGain || 1) * hz.gainMul;
+    playTrackSound(ctx, n.input, Math.max(0, tt + hz.offset), tr, mp3.buffer, o);
   });
   drawQueue.push({ step: s, time: tt });
 }
@@ -3649,6 +3764,9 @@ function trackRowEl(tr){
     const n = trackNodes.get(tr.id); if (n) applyChannelToChain(n, tr);
     autosave();
   }));
+  head.appendChild(mkSlider("HUM", 0, 100, sanitizeHumanize(tr.humanize), v => {
+    tr.humanize = sanitizeHumanize(v); autosave();
+  }));
   const btns = document.createElement("div"); btns.className = "tbtns";
   const bM = document.createElement("button"); bM.textContent = "M";
   bM.className = tr.mute ? "mOn" : "";
@@ -3664,7 +3782,7 @@ function trackRowEl(tr){
     tr.steps.fill(false);
     tr.notes = defaultNotes(); tr.melody = "off";
     tr.melodySeed = undefined; tr.notesEdited = false;
-    tr.vel = defaultVelocities();
+    tr.vel = defaultVelocities(); tr.prob = defaultProbabilities();
     renderTracks(); autosave();
   });
   const bX = document.createElement("button"); bX.textContent = "✕";
@@ -3687,17 +3805,27 @@ function trackRowEl(tr){
       const v = velocityAtStep(tr, i);
       if (v === 0) c.classList.add("velSoft");
       else if (v === 2) c.classList.add("velAccent");
+      const pr = probabilityAtStep(tr, i);
+      if (pr !== 100){ c.classList.add("prob"); c.classList.add("prob" + pr); c.title = pr + "% chance"; }
     }
     /* v2.3: show the scale degree on melodic steps */
     const deg = noteAtStep(tr, i);
     if (tr.steps[i] && deg !== 0){
       c.classList.add("mel");
       c.textContent = (deg > 0 ? "+" : "") + deg;
+    } else if (tr.steps[i] && probabilityAtStep(tr, i) !== 100){
+      c.textContent = String(probabilityAtStep(tr, i));
     }
     c.addEventListener("click", (ev) => {
       /* v2.5: velocity mode — tap a lit step to cycle
          normal -> accent -> soft -> normal; unlit steps still
          turn on at normal velocity. */
+      if (probMode && tr.steps[i]){
+        const np = cycleStepProbability(tr, i);
+        status(tr.sound + " step " + (i + 1) + ": " + np + "% chance 🎯");
+        renderTracks(); autosave();
+        return;
+      }
       if (velMode && tr.steps[i]){
         const nv = cycleStepVelocity(tr, i);
         status(tr.sound + " step " + (i + 1) + ": " + VEL_NAMES[nv] +
@@ -3969,7 +4097,11 @@ async function exportWav(){
     const t = 0.05 + s * sd + (ps % 2 === 1 ? (swing / 100) * sd : 0);
     tracks.forEach(tr => {
       if (!tr.steps[ps] || !trackAudible(tr)) return;
-      playTrackSound(off, gains.get(tr.id).input, t, tr, mp3.buffer, soundOpts(tr, ps, sd));
+      if (!stepFires(tr, ps)) return; /* v2.6: chance applies to exports too */
+      const hz = humanizeHit(tr, sd);
+      const o = soundOpts(tr, ps, sd);
+      o.velGain = (o.velGain || 1) * hz.gainMul;
+      playTrackSound(off, gains.get(tr.id).input, Math.max(0.01, t + hz.offset), tr, mp3.buffer, o);
     });
   }
   try {
@@ -4515,6 +4647,20 @@ function wire(){
         : "Velocity mode OFF — taps toggle steps again.");
     });
   }
+  /* v2.6: chance edit mode toggle (turning one edit mode on turns the other off) */
+  const probBtn = $("probModeBtn");
+  if (probBtn){
+    probBtn.addEventListener("click", () => {
+      probMode = !probMode;
+      if (probMode && velMode && velBtn) velBtn.click();
+      probBtn.textContent = probMode ? "🎯 Chance: ON" : "🎯 Chance: OFF";
+      probBtn.style.background = probMode ? "var(--orange)" : "";
+      probBtn.style.color = probMode ? "#1a0d00" : "";
+      status(probMode
+        ? "Chance mode ON — tap a lit step to cycle 100% → 75% → 50% → 25%."
+        : "Chance mode OFF — taps toggle steps again.");
+    });
+  }
   $("bpm").addEventListener("input", () => { bpm = +$("bpm").value; syncFxLabels(); if (ctx) applyFx(); autosave(); });
   /* v2.2: loop length + bar tools */
   updateLoopInfo();
@@ -4536,18 +4682,18 @@ function wire(){
   $("barTo").value = "1";
   $("copyBarBtn").addEventListener("click", () => {
     const f = +$("barFrom").value, tt = +$("barTo").value;
-    tracks.forEach(tr => { tr.steps = copyBarSteps(tr.steps, f, tt); tr.vel = copyBarVel(tr.vel, f, tt); });
+    tracks.forEach(tr => { tr.steps = copyBarSteps(tr.steps, f, tt); tr.vel = copyBarVel(tr.vel, f, tt); tr.prob = copyBarProb(tr.prob, f, tt); });
     renderTracks(); autosave();
     status("Copied bar " + (f + 1) + " into bar " + (tt + 1) + " on every track.");
   });
   $("fillLoopBtn").addEventListener("click", () => {
-    tracks.forEach(tr => { tr.steps = fillLoopFromBar(tr.steps, 0, loopBars); tr.vel = fillLoopVel(tr.vel, 0, loopBars); });
+    tracks.forEach(tr => { tr.steps = fillLoopFromBar(tr.steps, 0, loopBars); tr.vel = fillLoopVel(tr.vel, 0, loopBars); tr.prob = fillLoopProb(tr.prob, 0, loopBars); });
     renderTracks(); autosave();
     status("Filled the " + loopBars + "-bar loop from bar 1 on every track.");
   });
   $("clearBarBtn").addEventListener("click", () => {
     const b = +$("barClearSel").value;
-    tracks.forEach(tr => { tr.steps = clearBarSteps(tr.steps, b); tr.vel = clearBarVel(tr.vel, b); });
+    tracks.forEach(tr => { tr.steps = clearBarSteps(tr.steps, b); tr.vel = clearBarVel(tr.vel, b); tr.prob = clearBarProb(tr.prob, b); });
     renderTracks(); autosave();
     status("Cleared bar " + (b + 1) + " on every track.");
   });

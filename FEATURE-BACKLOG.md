@@ -12,10 +12,8 @@ off here, and add at least one new idea each week.
 - [ ] More demo songs — keep growing the Downloads page (8 in v2.3).
 - [ ] More sounds / instruments — keep growing the synthesized library
   (117 sounds in v2.5, zero samples).
-- [ ] Step probability — per-step chance a hit plays (e.g. 25/50/75%),
-  same edit-mode pattern as v2.5 velocity, for generative grooves.
-- [ ] Humanize timing — per-track random micro-timing + velocity jitter
-  on playback, so programmed patterns breathe like a live player.
+- [ ] Step ratchet / retrigger — a lit step fires 2x/3x/4x inside its
+  slot (trap hats), same edit-mode pattern as velocity/chance.
 
 ## Shipped
 
@@ -40,3 +38,8 @@ off here, and add at least one new idea each week.
   bar tools carry it), melody seed saved in project files (a 🎲 re-roll
   now survives save/load), echo-out tail length control (0.5–6 s slider,
   persisted in DJ settings), PWA cache bump.
+- [x] v2.6 — step probability (🎯 Chance mode cycles 100/75/50/25%,
+  dashed dimmer cells, saved in projects, bar tools carry it, applies
+  to live playback and WAV export), per-track humanize (HUM slider:
+  micro-timing up to ±20 ms + loudness jitter up to ±25%, saved in
+  projects), PWA cache bump.

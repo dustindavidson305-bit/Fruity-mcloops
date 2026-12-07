@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v2.5 in-app version text is 2.5",
-  html.includes("v2.5") && html.includes("Fruity McLoops v2.5 — 117 built-in sounds") &&
-  html.includes("dubstep machine • v2.5"));
+check("v2.6 in-app version text is 2.6",
+  html.includes("v2.6") && html.includes("Fruity McLoops v2.6 — 117 built-in sounds") &&
+  html.includes("dubstep machine • v2.6"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -763,9 +763,9 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v2.5 PWA cache bumped to v2.5",
+check("v2.6 PWA cache bumped to v2.6",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v2.5"));
+    .includes("fruity-mcloops-v2.6"));
 
 /* ---------- v2.5: step velocity ---------- */
 check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
@@ -878,6 +878,87 @@ check("v2.5 echoOutMs defaults to 2600 and sanitizes",
 check("v2.5 echo tail slider UI exists",
   html.includes('id="echoOutMs"') && html.includes('id="echoOutMsVal"') &&
   html.includes("echoOutMs") && html.includes("Tail"));
+
+
+/* ---------- v2.6: step probability + humanize ---------- */
+check("v2.6 prob levels are 100/75/50/25",
+  JSON.stringify(FM.PROB_LEVELS) === JSON.stringify([100, 75, 50, 25]));
+check("v2.6 defaultProbabilities is 128 x 100%",
+  FM.defaultProbabilities().length === 128 && FM.defaultProbabilities().every(v => v === 100));
+check("v2.6 sanitizeProbabilities clamps junk + pads",
+  FM.sanitizeProbabilities([25, 50, 33, "x"]).length === 128 &&
+  FM.sanitizeProbabilities([25, 50, 33, "x"])[0] === 25 &&
+  FM.sanitizeProbabilities([25, 50, 33, "x"])[2] === 100 &&
+  FM.sanitizeProbabilities(null).every(v => v === 100));
+{
+  const tr = FM.mkTrack("hat");
+  check("v2.6 mkTrack carries prob 100 + humanize 0",
+    tr.prob.every(v => v === 100) && tr.humanize === 0);
+  check("v2.6 cycleStepProbability walks 100->75->50->25->100",
+    FM.cycleStepProbability(tr, 0) === 75 && FM.cycleStepProbability(tr, 0) === 50 &&
+    FM.cycleStepProbability(tr, 0) === 25 && FM.cycleStepProbability(tr, 0) === 100);
+  check("v2.6 cycleStepProbability ignores out-of-range",
+    FM.cycleStepProbability(tr, -1) === 100 && FM.cycleStepProbability(tr, 999) === 100);
+  FM.cycleStepProbability(tr, 4); FM.cycleStepProbability(tr, 4); /* 50% */
+  check("v2.6 stepFires: 100% always, 50% follows the roll",
+    FM.stepFires(tr, 0, 0.999) === true &&
+    FM.stepFires(tr, 4, 0.49) === true && FM.stepFires(tr, 4, 0.5) === false &&
+    FM.stepFires(tr, 4, 0.99) === false);
+  check("v2.6 probabilities sparse pairs round-trip, only non-100 stored",
+    JSON.stringify(FM.probabilitiesToPairs(tr.prob)) === JSON.stringify([[4, 50]]) &&
+    JSON.stringify(FM.pairsToProbabilities(FM.probabilitiesToPairs(tr.prob))) === JSON.stringify(tr.prob));
+  const base = FM.defaultProbabilities(); base[0] = 25; base[4] = 75;
+  check("v2.6 copyBarProb / clearBarProb / fillLoopProb",
+    FM.copyBarProb(base, 0, 3)[48] === 25 && FM.copyBarProb(base, 0, 3)[52] === 75 &&
+    base[48] === 100 &&
+    FM.clearBarProb(FM.copyBarProb(base, 0, 3), 3)[48] === 100 &&
+    FM.fillLoopProb(base, 0, 2)[16] === 25 && FM.fillLoopProb(base, 0, 2)[32] === 100);
+  /* project round-trip + old files */
+  tr.humanize = 40;
+  const st = { bpm: 120, swing: 0, loopBars: 4, fx: Object.assign({}, FM.DEFAULT_FX), tracks: [tr] };
+  const back = FM.parseProject(FM.serializeProject(st)).tracks[0];
+  check("v2.6 prob + humanize survive project round-trip",
+    back.prob[4] === 50 && back.prob[0] === 100 && back.humanize === 40);
+  const old = FM.parseProject(JSON.stringify({ app: "FruityMcLoops", version: 4, bpm: 120, swing: 0,
+    loopBars: 4, fx: FM.DEFAULT_FX,
+    tracks: [{ sound: "kick", steps: "x".padEnd(128, ".") }] })).tracks[0];
+  check("v2.6 old project defaults prob 100 + humanize 0",
+    old.prob.every(v => v === 100) && old.humanize === 0);
+}
+check("v2.6 sanitizeHumanize clamps 0..100",
+  FM.sanitizeHumanize(-5) === 0 && FM.sanitizeHumanize(250) === 100 &&
+  FM.sanitizeHumanize("x") === 0 && FM.sanitizeHumanize(33.6) === 34);
+{
+  const tr = FM.mkTrack("kick");
+  check("v2.6 humanize 0 is exact (no offset, gain 1)",
+    JSON.stringify(FM.humanizeHit(tr, 0.125, () => 0.9)) === JSON.stringify({ offset: 0, gainMul: 1 }));
+  tr.humanize = 100;
+  const hi = FM.humanizeHit(tr, 0.125, () => 1);
+  const lo = FM.humanizeHit(tr, 0.125, () => 0);
+  check("v2.6 humanize max offset capped at 20ms, gain jitter +/-25%",
+    Math.abs(hi.offset - 0.02) < 1e-9 && Math.abs(hi.gainMul - 1.25) < 1e-9 &&
+    Math.abs(lo.offset + 0.02) < 1e-9 && Math.abs(lo.gainMul - 0.75) < 1e-9,
+    JSON.stringify([hi, lo]));
+  const fast = FM.humanizeHit(tr, 0.04, () => 1);
+  check("v2.6 humanize offset scales down at fast step durations",
+    Math.abs(fast.offset - 0.014) < 1e-9, "offset=" + fast.offset);
+  tr.humanize = 50;
+  const half = FM.humanizeHit(tr, 0.125, () => 1);
+  check("v2.6 humanize 50 is half strength",
+    Math.abs(half.offset - 0.01) < 1e-9 && Math.abs(half.gainMul - 1.125) < 1e-9);
+}
+check("v2.6 chance UI exists (mode button, CSS, click wiring)",
+  html.includes('id="probModeBtn"') && html.includes("Chance: OFF") &&
+  html.includes("prob75") && html.includes("cycleStepProbability(tr, i)") &&
+  html.includes("🎯 Chance mode"));
+check("v2.6 scheduler + WAV export apply chance and humanize",
+  (html.match(/stepFires\(tr, /g) || []).length >= 2 &&
+  (html.match(/humanizeHit\(tr, sd\)/g) || []).length >= 2);
+check("v2.6 HUM slider per track + bar tools carry prob",
+  html.includes('"HUM"') && html.includes("copyBarProb(tr.prob") &&
+  html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
+check("v2.6 version text updated",
+  html.includes("v2.6</div>") && html.includes("Fruity McLoops v2.6"));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
