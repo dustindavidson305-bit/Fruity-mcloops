@@ -665,7 +665,7 @@ check("v2.3 demo genres >= 7 distinct",
 }
 check("v2.3 melody UI exists (per-track dropdown, degree badges, explainer)",
   html.includes("melSel") && html.includes("applyMelodyPattern") &&
-  html.includes("noteAtStep") && html.includes("Melody (v2.3)") &&
+  html.includes("noteAtStep") && html.includes("Melody — makes this row play a tune") &&
   html.includes("cell.mel"));
 check("v2.3 sequencer passes per-step pitch into playback",
   html.includes("stepPitchFactor(tr, step)") && html.includes("stepRootFreq(tr, step)"));
@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v2.6 in-app version text is 2.6",
-  html.includes("v2.6") && html.includes("Fruity McLoops v2.6 — 117 built-in sounds") &&
-  html.includes("dubstep machine • v2.6"));
+check("v2.7 in-app version text is 2.7",
+  html.includes("v2.7") && html.includes("Fruity McLoops v2.7") &&
+  html.includes("mix it all • v2.7"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -763,9 +763,9 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v2.6 PWA cache bumped to v2.6",
+check("v2.7 PWA cache bumped to v2.7",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v2.6"));
+    .includes("fruity-mcloops-v2.7"));
 
 /* ---------- v2.5: step velocity ---------- */
 check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
@@ -954,11 +954,50 @@ check("v2.6 chance UI exists (mode button, CSS, click wiring)",
 check("v2.6 scheduler + WAV export apply chance and humanize",
   (html.match(/stepFires\(tr, /g) || []).length >= 2 &&
   (html.match(/humanizeHit\(tr, sd\)/g) || []).length >= 2);
-check("v2.6 HUM slider per track + bar tools carry prob",
-  html.includes('"HUM"') && html.includes("copyBarProb(tr.prob") &&
+check("v2.6 Human slider per track + bar tools carry prob",
+  html.includes('"Human"') && html.includes("copyBarProb(tr.prob") &&
   html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
-check("v2.6 version text updated",
-  html.includes("v2.6</div>") && html.includes("Fruity McLoops v2.6"));
+check("v2.7 version text updated",
+  html.includes("v2.7</div>") && html.includes("Fruity McLoops v2.7"));
+
+
+/* ---------- v2.7: beginner layout reorganization ---------- */
+{
+  const order = ["seqPanel","deckPanel","libPanel","mySoundsPanel","mixerPanel","labPanel","fxPanel","dlPanel","savePanel"]
+    .map(id => html.indexOf('id="' + id + '"'));
+  check("v2.7 panels in beginner order (sequencer first, songs last)",
+    order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])),
+    "positions=" + order.join(","));
+  check("v2.7 five numbered plain-language sections",
+    ["1 · 🥁 Sequencer — make your beat here",
+     "2 · 🎧 Scratch Decks",
+     "3 · 🎹 Sounds &amp; Instruments",
+     "4 · 🎛️ Mixer &amp; Effects",
+     "5 · 🎵 Songs &amp; Saving"].every(t => html.includes(t)));
+  check("v2.7 only the sequencer starts open",
+    html.includes('id="seqPanel" data-fold="open"') &&
+    ["deckPanel","libPanel","mySoundsPanel","mixerPanel","labPanel","fxPanel","dlPanel","savePanel"]
+      .every(id => html.includes('id="' + id + '" data-fold="closed"')));
+  check("v2.7 plain control labels (no cryptic abbreviations)",
+    html.includes('bM.textContent = "Mute"') && html.includes('bS.textContent = "Solo"') &&
+    html.includes('bCH.textContent = "Mix"') && html.includes('bC.textContent = "Clear"') &&
+    html.includes('"Loud"') && html.includes('"Human"') &&
+    !html.includes('bM.textContent = "M"') && !html.includes('"HUM"') &&
+    !html.includes('"VOL"') && !html.includes('"CLR"'));
+  check("v2.7 beginner hints + how-to present",
+    html.includes("New here?") && html.includes("Sound for this row") &&
+    html.includes("Melody (tune)") && html.includes("Drag round to scratch") &&
+    html.includes("Jump points") && html.includes("Crossfader side: "));
+  check("v2.7 jump nav opens the target panel",
+    html.includes('querySelectorAll("#jumpNav a")') &&
+    html.includes('t.classList.remove("closed")'));
+  check("v2.7 every script block parses (no broken UI strings)",
+    blocks.every(b => { try { new Function(b); return true; } catch(e){ return false; } }));
+  check("v2.7 all panels still present (no features removed)",
+    ["decksWrap","xfader","fxDrive","libGrid","customDrop","labTrackSel","pianoWrap",
+     "mixerStrips","tracks","seqPlayBtn","demoList","saveProjBtn","exportWavBtn","recMixBtn"]
+      .every(id => html.includes('id="' + id + '"')));
+}
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

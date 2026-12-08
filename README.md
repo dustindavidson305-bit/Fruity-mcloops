@@ -101,9 +101,14 @@ v2.1's FX wiring expected but never rendered.
   project files still load, with their 4-bar patterns intact), and
   export your loop as a **WAV** file (1–8 bars). The MP3 file itself
   is not stored inside a project file.
-- **Layout (v2.2)** — every section is a collapsible folder (tap its
-  title), there's a jump nav under the header, and status messages
-  live in a sticky bar at the top so they're never buried.
+- **Layout (v2.7)** — five numbered, plain-language sections in
+  beginner order: 1 Sequencer (the beat grid, first and open on load),
+  2 Scratch Decks, 3 Sounds & Instruments, 4 Mixer & Effects,
+  5 Songs & Saving. Every control has a plain label (Mute/Solo/Mix,
+  Loud/L/R/Human, Jump points, blend, bass/middle/treble…) with hint
+  text where the purpose isn't obvious. Sections still fold (tap the
+  title), the jump nav opens its section, and status messages live in
+  a sticky bar at the top.
 
 ## Get it
 

@@ -43,3 +43,13 @@ off here, and add at least one new idea each week.
   to live playback and WAV export), per-track humanize (HUM slider:
   micro-timing up to ±20 ms + loudness jitter up to ±25%, saved in
   projects), PWA cache bump.
+- [x] v2.7 — beginner UI reorganization (Delukz feedback: "a new guy's
+  nightmare"): five numbered plain-language sections top-to-bottom —
+  1 Sequencer (beat grid first, only section open on load), 2 Scratch
+  Decks, 3 Sounds & Instruments (built-in + My Sounds), 4 Mixer &
+  Effects (mixer, tune-a-track, master FX), 5 Songs & Saving. Cryptic
+  labels renamed everywhere (M/S/CH/CLR → Mute/Solo/Mix/Clear,
+  VOL/PAN/HUM → Loud/L/R/Human, CUE → Jump points, morph → blend,
+  EQ → bass/middle/treble, etc.), hint text under non-obvious
+  controls, version-history note wall replaced with a short how-to,
+  jump nav opens its panel. No features removed. PWA cache bump.

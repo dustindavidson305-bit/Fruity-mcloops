@@ -207,6 +207,23 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 .cell.outLoop, .rcell.outLoop{opacity:.32;}
 .cell.outLoop{border-style:dashed;}
 .thead .tbtns button.chOn{background:var(--orange);color:#160a00;border-color:var(--orange);}
+/* ---------- v2.7: beginner layout ---------- */
+.sectionHead{font-size:19px;font-weight:800;letter-spacing:.4px;color:var(--txt);
+  margin:22px 0 4px;padding-top:14px;border-top:2px solid var(--line);}
+.sectionHead:first-of-type{border-top:none;padding-top:0;margin-top:6px;}
+.sectionSub{color:var(--dim);font-size:13px;line-height:1.5;margin:0 0 10px;}
+.hint{display:block;font-size:11px;color:var(--dim);line-height:1.45;margin-top:2px;
+  text-transform:none;letter-spacing:0;font-weight:400;}
+.howto{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.65;color:var(--txt);}
+.howto b{color:var(--orange);}
+.thead{flex-basis:172px;}
+.ruler .rspacer{flex-basis:172px;}
+.thead .mini span{width:40px;font-size:9px;text-transform:uppercase;}
+.thead .miniLabel{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:3px 0 1px;}
+.thead .tbtns{flex-wrap:wrap;}
+.thead .tbtns button{flex:1 1 30%;font-size:10px;padding:5px 0;}
+.thead .rollBtn{display:block;width:100%;margin-top:4px;}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto;} .panel{animation:none;} button{transition:none;}
 }
@@ -217,234 +234,37 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 <div id="startOverlay">
   <div class="big">🍊</div>
   <h1><span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-  <div class="note">Load songs on 4 decks, scratch, split stems, mash them up,<br>and build filthy techno / dubstep loops.</div>
+  <div class="note">Make your own beat, scratch your songs,<br>and mix it all together.</div>
   <button id="startBtn">▶&nbsp; START THE PARTY</button>
   <div class="note">Tap start so the audio engine can wake up.</div>
 </div>
 
 <h1>🍊 <span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-<div class="tagline">4-deck DJ workstation • scratch • step sequencer • mixer • dubstep machine • v2.6</div>
+<div class="tagline">Make beats • scratch songs • mix it all • v2.7</div>
 <nav id="jumpNav">
-  <a href="#deckPanel">🎧 Decks</a><a href="#fxPanel">🎛️ FX Rack</a><a href="#libPanel">🎹 Library</a>
-  <a href="#mySoundsPanel">🎧 My Sounds</a><a href="#labPanel">🎚️ Track Lab</a>
-  <a href="#mixerPanel">🎛️ Mixer</a><a href="#seqPanel">🥁 Sequencer</a>
-  <a href="#savePanel">💾 Save</a><a href="#dlPanel">⬇ Downloads</a>
+  <a href="#seqPanel">1 🥁 Make a Beat</a><a href="#deckPanel">2 🎧 Scratch Decks</a>
+  <a href="#libPanel">3 🎹 Sounds</a><a href="#mySoundsPanel">🎧 My Sounds</a>
+  <a href="#mixerPanel">4 🎛️ Mixer</a><a href="#labPanel">🎚️ Tune a Track</a>
+  <a href="#fxPanel">✨ Effects</a><a href="#dlPanel">5 🎵 Songs</a><a href="#savePanel">💾 Save</a>
 </nav>
 <div id="statusBar"><span>🍊</span><div id="statusLine"></div></div>
 
-<!-- ================= 4-DECK DJ SYSTEM ================= -->
-<div class="panel" id="deckPanel" data-fold="open">
-  <h2>🎧 Decks A–D — DJ Workstation</h2>
-  <div class="rowflex">
-    <button id="playAllBtn" style="background:var(--green);color:#04150a;border-color:var(--green);">▶▶ PLAY ALL</button>
-    <button id="stopAllBtn">⏹ STOP ALL</button>
-    <span class="note">Every deck plays at once into the master. Load a different song on each deck and blend.</span>
-  </div>
-  <div class="ctl" style="margin-top:8px;">
-    <label class="lbl">Crossfader <span class="val" id="xfVal">CENTER</span> <span style="float:none;color:var(--dim);">(deck side: tap L/R on each deck)</span></label>
-    <div class="rowflex"><span class="note">◀ L</span>
-      <input type="range" id="xfader" min="-50" max="50" value="0" style="flex:1;">
-    <span class="note">R ▶</span></div>
-  </div>
-  <div id="decksWrap"></div>
-  <div class="note">🍹 <b>Mashup trick:</b> put one song on Deck A in <b>Instrumental</b> stem mode and another
-  on Deck B in <b>Vocals Only</b> mode, match the BPMs (TAP + SYNC), and you get the vocals of one song
-  riding the beat of another. Stem modes are the classic karaoke center-channel trick — they work best on
-  stereo mixes with the vocal mixed in the center; they are not AI separation, and mono files can't be split
-  (the deck will tell you). No headphone cue on a phone's single output — hold a deck's ▶ to solo-preview it
-  is not possible either, so blend by ear like the old days.</div>
-</div>
-
-<!-- ================= FX RACK ================= -->
-<div class="panel" id="fxPanel" data-fold="open">
-  <h2>🎛️ Master FX Rack (all decks + MP3 one-shot)</h2>
-  <button id="killBtn">💀 KILL SWITCH</button>
-  <div class="grid2" style="margin-top:10px;">
-    <div class="ctl"><label class="lbl">Distortion drive <span class="val" id="fxDriveVal">0</span></label>
-      <input type="range" id="fxDrive" min="0" max="100" value="0"></div>
-    <div class="ctl"><label class="lbl">Bitcrush <span class="val" id="fxCrushVal">off</span></label>
-      <input type="range" id="fxCrush" min="0" max="100" value="0"></div>
-    <div class="ctl"><label class="lbl">Lowpass cutoff <span class="val" id="fxLpVal">18k</span></label>
-      <input type="range" id="fxLp" min="0" max="1000" value="1000"></div>
-    <div class="ctl"><label class="lbl">Highpass cutoff <span class="val" id="fxHpVal">20</span></label>
-      <input type="range" id="fxHp" min="0" max="1000" value="0"></div>
-    <div class="ctl"><label class="lbl">Pan (L / R) <span class="val" id="fxPanVal">C</span></label>
-      <input type="range" id="fxPan" min="-50" max="50" value="0"></div>
-    <div class="ctl"><label class="lbl">Master volume <span class="val" id="fxMasterVal">90%</span></label>
-      <input type="range" id="fxMaster" min="0" max="120" value="90"></div>
-    <div class="ctl"><label class="lbl">Delay time <span class="val" id="fxDelayTimeVal">0.28s</span></label>
-      <input type="range" id="fxDelayTime" min="2" max="100" value="28"></div>
-    <div class="ctl"><label class="lbl">Delay mix <span class="val" id="fxDelayMixVal">0%</span></label>
-      <input type="range" id="fxDelayMix" min="0" max="80" value="0"></div>
-    <div class="ctl"><label class="lbl">Reverb mix <span class="val" id="fxReverbVal">0%</span></label>
-      <input type="range" id="fxReverb" min="0" max="90" value="0"></div>
-    <div class="ctl"><label class="lbl">Deck bus volume <span class="val" id="deckVolVal">90%</span></label>
-      <input type="range" id="deckVol" min="0" max="120" value="90"></div>
-    <div class="ctl"><label class="lbl">Trance gate — decks (v2.2) <span class="val" id="fxGateVal">off</span></label>
-      <input type="range" id="fxGate" min="0" max="100" value="0"></div>
-    <div class="ctl"><label class="lbl">Phaser — decks (v2.2) <span class="val" id="fxPhaserVal">off</span></label>
-      <input type="range" id="fxPhaser" min="0" max="90" value="0"></div>
-  </div>
-  <div class="note" style="margin-top:4px;">Gate chops the deck bus in 1/8-note steps at the sequencer BPM; phaser sweeps a classic 4-stage whoosh. Both are new in v2.2 and save with your project.</div>
-  <h2 style="margin-top:12px;">⚙ DJ Settings</h2>
-  <div class="rowflex">
-    <label class="lbl" style="margin:0;">Crossfader curve
-      <select id="djXfCurve">
-        <option value="smooth">Smooth (equal power)</option>
-        <option value="sharp">Sharp</option>
-        <option value="cut">Cut (scratch)</option>
-      </select></label>
-    <label class="lbl" style="margin:0;">Default pitch range
-      <select id="djPitchRange">
-        <option value="8">±8%</option>
-        <option value="16">±16%</option>
-        <option value="50">±50%</option>
-      </select></label>
-    <label class="lbl" style="margin:0;">Quantize cues/loops
-      <select id="djQuantize">
-        <option value="1">On — snap to beat</option>
-        <option value="0">Off</option>
-      </select></label>
-    <label class="lbl" style="margin:0;">Master limiter
-      <select id="djLimiter">
-        <option value="1">On</option>
-        <option value="0">Off</option>
-      </select></label>
-  </div>
-  <div class="note" style="margin-top:6px;">Settings save automatically on this device. There is no key-lock:
-  moving a deck's pitch fader changes its speed AND pitch together, like real vinyl.</div>
-</div>
-
-
-<!-- ================= SOUND LIBRARY ================= -->
-<div class="panel" id="libPanel" data-fold="closed">
-  <h2>🎹 Sound Library</h2>
-  <div class="rowflex">
-    <label class="lbl" style="margin:0;">Category
-      <select id="libCatFilter"></select>
-    </label>
-    <span id="libCount" class="tabnote"></span>
-  </div>
-  <div class="libgrid" id="libGrid"></div>
-  <div class="note" style="margin-top:6px;">Every built-in sound is synthesized live by the app — no samples, works fully offline. Tap any sound to preview it, or assign it to a sequencer track below.</div>
-</div>
-
-<!-- ================= MY SOUNDS (CUSTOM IMPORT) ================= -->
-<div class="panel" id="mySoundsPanel" data-fold="closed">
-  <h2>🎧 My Sounds — Custom Sound Slot</h2>
-  <div id="customDrop">
-    <div style="font-weight:700;color:var(--txt);">Drop your own sound files here</div>
-    <div>…or tap IMPORT SOUNDS and pick as many files as you like — a whole pack at once is fine.</div>
-  </div>
-  <div class="rowflex" style="margin:10px 0;">
-    <button id="importSoundsBtn" style="background:var(--orange);color:#160a00;border-color:var(--orange);">📂 IMPORT SOUNDS</button>
-    <button id="micRecBtn">🎤 RECORD SAMPLE</button>
-    <span id="micRecStatus" class="note"></span>
-  </div>
-  <div class="rowflex" style="margin:6px 0;">
-    <input type="text" id="sampleUrl" class="urlin" placeholder="Paste a direct audio file URL (mp3 / wav / ogg …)">
-    <button id="grabUrlBtn">🌐 GRAB SAMPLE</button>
-  </div>
-  <div class="note">URL grab works with <b>direct links to audio files</b> only. YouTube / SoundCloud /
-  Spotify page links are web pages, not audio files, and won't work — no ripping here. If the site
-  blocks cross-site fetches, download the file first and import it instead.</div>
-  <div id="customList"></div>
-  <div class="note" style="margin-top:8px;">
-    This slot accepts just about any sound file: MP3, WAV, OGG, Opus, FLAC, M4A/AAC, AIFF, WebM,
-    MP4 audio, 3GP, AMR, CAF, WMA and more — if your device can decode it, it becomes a playable
-    sound you can preview, rename, delete and drop onto any sequencer track, exactly like a built-in.
-    Imported sounds are <b>saved inside the app</b> (IndexedDB) and are still there after you restart it.
-    MIDI files (.mid/.midi) are note files, not audio — they'll be skipped with a note; export them
-    to WAV or MP3 first. Files your device's codec can't decode are reported, never crash the import.
-  </div>
-  <div id="customStatus" class="note" style="color:var(--green);"></div>
-</div>
-
-<!-- ================= TRACK LAB: PITCH / SCALE / MORPH / TONE ================= -->
-<div class="panel" id="labPanel" data-fold="closed">
-  <h2>🎚️ Track Lab — Pitch &amp; Scale, Morph &amp; Tone</h2>
-  <div class="rowflex">
-    <label class="lbl" style="margin:0;">Track
-      <select id="labTrackSel" class="labSel"></select></label>
-    <span id="labSoundName" class="tabnote"></span>
-  </div>
-  <h2 style="margin-top:12px;">🎹 Pitch &amp; Scale</h2>
-  <div class="rowflex">
-    <label class="lbl" style="margin:0;">Key
-      <select id="labKey"></select></label>
-    <label class="lbl" style="margin:0;">Scale
-      <select id="labScale"></select></label>
-    <label class="lbl" style="margin:0;">Octave
-      <select id="labOctave">
-        <option value="-2">−2</option><option value="-1">−1</option>
-        <option value="0" selected>0</option><option value="1">+1</option><option value="2">+2</option>
-      </select></label>
-    <span class="note">Root note: <b id="labRootName" style="color:var(--orange);">C3</b></span>
-  </div>
-  <div class="ctl" style="margin-top:6px;">
-    <label class="lbl">Transpose (semitones) <span class="val" id="labTransVal">0</span></label>
-    <input type="range" id="labTranspose" min="-12" max="12" value="0">
-  </div>
-  <div id="pianoWrap"></div>
-  <div class="note">Highlighted keys are in the scale. Tap a piano key to hear this track's sound at that
-  note — it also becomes the track's root note. Pitched sounds (bass, synths, keys, pads) play at the
-  root; samples and drums shift pitch in proportion.</div>
-  <h2 style="margin-top:12px;">🌀 Morph</h2>
-  <div class="rowflex">
-    <label class="lbl" style="margin:0;">Morph into
-      <select id="labMorphTarget" class="labSel"></select></label>
-    <span class="note" id="labMorphNote">Morph 0% = just this track's own sound.</span>
-  </div>
-  <div class="ctl" style="margin-top:6px;">
-    <label class="lbl">Morph amount <span class="val" id="labMorphVal">0%</span></label>
-    <input type="range" id="labMorph" min="0" max="100" value="0">
-  </div>
-  <h2 style="margin-top:12px;">🎛️ Tone (applies to every hit on this track)</h2>
-  <div class="grid2">
-    <div class="ctl"><label class="lbl">Filter cutoff <span class="val" id="labCutVal">18.0k</span></label>
-      <input type="range" id="labCutoff" min="0" max="1000" value="1000"></div>
-    <div class="ctl"><label class="lbl">Resonance <span class="val" id="labResVal">0.7</span></label>
-      <input type="range" id="labRes" min="0" max="200" value="35"></div>
-    <div class="ctl"><label class="lbl">Drive <span class="val" id="labDriveVal">0</span></label>
-      <input type="range" id="labDrive" min="0" max="100" value="0"></div>
-    <div class="ctl"><label class="lbl">Attack scale <span class="val" id="labAtkVal">1.0×</span></label>
-      <input type="range" id="labAttack" min="10" max="400" value="100"></div>
-    <div class="ctl"><label class="lbl">Decay scale <span class="val" id="labDecVal">1.0×</span></label>
-      <input type="range" id="labDecay" min="10" max="400" value="100"></div>
-  </div>
-</div>
-
-<!-- ================= MIXER / CHANNEL STRIPS (v2.2) ================= -->
-<div class="panel" id="mixerPanel" data-fold="open">
-  <h2>🎛️ Mixer — Channel Strips (every sound, every effect)</h2>
-  <div class="note">One strip per sequencer track. Open a strip to shape that sound on its own channel:
-  volume, pan, transpose, 3-band EQ, tone filter + drive, attack/decay, morph, and its own
-  <b>delay &amp; reverb sends</b>. Everything is live while the sequencer plays and saves into your
-  project file. The <b>CH</b> button on a track row jumps straight to its strip.</div>
-  <div class="rowflex" style="margin:10px 0;">
-    <label class="lbl" style="margin:0;flex:1 1 200px;">⏱ Delay return (all channels)
-      <span class="val" id="mixDelayRetVal">90%</span>
-      <input type="range" id="mixDelayRet" min="0" max="120" value="90"></label>
-    <label class="lbl" style="margin:0;flex:1 1 200px;">🌊 Reverb return (all channels)
-      <span class="val" id="mixReverbRetVal">90%</span>
-      <input type="range" id="mixReverbRet" min="0" max="120" value="90"></label>
-  </div>
-  <div id="mixerStrips"></div>
-</div>
+<div class="sectionHead">1 · 🥁 Sequencer — make your beat here</div>
+<p class="sectionSub">This is the main music-making grid. Each row is one sound, each square is one step in time. Tap squares to turn notes on, then press PLAY. Everything else on this page is optional extras below.</p>
 
 <!-- ================= SEQUENCER ================= -->
 <div class="panel" id="seqPanel" data-fold="open">
-  <h2>🥁 Step Sequencer — up to 8 bars, unlimited tracks</h2>
+  <h2>🥁 Beat Grid (Step Sequencer)</h2>
   <div class="rowflex">
-    <button id="seqPlayBtn" style="font-size:16px;padding:12px 18px;">▶ PLAY</button>
+    <button id="seqPlayBtn" style="font-size:16px;padding:12px 18px;">▶ PLAY MY BEAT</button>
     <button id="seqStopBtn" style="font-size:16px;padding:12px 18px;">⏹ STOP</button>
     <span id="barLabel">BAR 1/4</span>
     <label class="lbl" style="margin:0;"><input type="checkbox" id="echoOutChk" checked> 🔊 Echo-out on stop</label>
-    <label class="lbl" style="margin:0;">Tail
+    <label class="lbl" style="margin:0;">Echo Tail length
       <input type="range" id="echoOutMs" min="500" max="6000" step="100" value="2600" style="width:90px;vertical-align:middle;">
       <span id="echoOutMsVal" class="val">2.6s</span></label>
-    <button id="probModeBtn" class="small" title="Chance mode (v2.6): when ON, tapping a lit step cycles how often it plays — 100% → 75% → 50% → 25%. Dashed, dimmer steps are the maybes.">🎯 Chance: OFF</button>
-    <button id="velModeBtn" class="small" title="Velocity mode (v2.5): when ON, tapping a lit step cycles its loudness — normal → accent → soft — instead of turning it off. Accents glow brighter, soft steps look dimmer.">🎚️ Velocity: OFF</button>
+    <button id="probModeBtn" class="small" title="🎯 Chance mode: turn ON, then tap a lit square to set how often it plays — 100% → 75% → 50% → 25%. Dashed, dimmer squares are the maybes.">🎯 Chance: OFF</button>
+    <button id="velModeBtn" class="small" title="🎚️ Velocity mode: turn ON, then tap a lit square to change its loudness — normal → accent (louder) → soft (quieter) — instead of turning it off.">🎚️ Velocity: OFF</button>
   </div>
   <div class="rowflex" style="margin-top:10px;">
     <label class="lbl" style="margin:0;">🔁 Loop length
@@ -457,11 +277,18 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
         <option value="8">8 bars</option>
       </select></label>
     <span id="loopInfo" class="tabnote">Loop: 4 bars • 64 steps</span>
-    <span class="note">The grid holds 8 bars (128 steps). Steps past the loop end stay saved, just dimmed — stretch the loop any time and they're still there.</span>
-    <span class="note">🎵 <b>Melody (v2.3+):</b> each track has a 🎵 dropdown — pick Rise, Arp, Walk… and its steps play different notes from the track's key &amp; scale instead of one pitch. The number on a step is its scale degree (+3 = three steps up the scale). <b>v2.4:</b> tap a lit melodic step to cycle its note up the scale, Shift-click (or right-click) to clear it, and hit 🎲 next to the dropdown to re-roll the melody. 🔊 Echo-out on stop lets the delay/reverb tail ring out when you hit STOP. <b>v2.5:</b> 🎚️ Velocity mode — turn it on, then tap any lit step to cycle normal → accent (louder, brighter glow) → soft (quieter, dimmer). Re-rolled melodies now survive save/load, and the echo-out Tail slider sets how long the ring-out lasts (0.5–6 s). <b>v2.6:</b> 🎯 Chance mode — tap a lit step to cycle 100% → 75% → 50% → 25% so grooves vary every loop, and each track's HUM slider adds human micro-timing + loudness jitter.</span>
+    <span class="note">A bar is 16 squares. Squares past the loop end are dimmed and silent, but saved — lengthen the loop any time.</span>
+    <div class="howto">
+      <b>New here?</b> Tap squares in the grid to place notes, then press <b>PLAY MY BEAT</b>.<br>
+      🎵 <b>Melody</b> dropdown on each row: makes that row play different notes (a tune) instead of one pitch.
+      The 🎲 button under it invents a new tune. Tap a lit square to change its note.<br>
+      🎚️ <b>Velocity</b> button: turn it on, then tap lit squares to make them louder (accent) or quieter (soft).<br>
+      🎯 <b>Chance</b> button: turn it on, then tap lit squares to set how often they play (100% → 75% → 50% → 25%),
+      so the beat changes a little every loop. The <b>Human</b> slider on each row adds loose, human timing.
+    </div>
   </div>
   <details class="barTools">
-    <summary>🧰 Bar tools — copy, fill &amp; clear bars (all tracks at once)</summary>
+    <summary>🧰 Copy / fill / clear whole bars (all rows at once)</summary>
     <div class="rowflex" style="margin-top:8px;">
       <label class="lbl" style="margin:0;">Copy bar
         <select id="barFrom"></select></label>
@@ -479,37 +306,271 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
     <div class="note" style="margin-top:6px;">Fastest way to an 8-bar loop: write bar 1, set the loop to 8 bars, hit FILL, then tweak the later bars so it doesn't just repeat.</div>
   </details>
   <div class="grid2" style="margin-top:8px;">
-    <div class="ctl"><label class="lbl">Tempo BPM <span class="val" id="bpmVal">132</span></label>
+    <div class="ctl"><label class="lbl">Speed — tempo (BPM, beats per minute) <span class="val" id="bpmVal">132</span></label>
       <input type="range" id="bpm" min="60" max="200" value="132"></div>
-    <div class="ctl"><label class="lbl">Swing <span class="val" id="swingVal">0%</span></label>
+    <div class="ctl"><label class="lbl">Swing (groove — delays every second step) <span class="val" id="swingVal">0%</span></label>
       <input type="range" id="swing" min="0" max="50" value="0"></div>
   </div>
   <div id="seqScroll">
     <div id="tracks"></div>
   </div>
   <div class="rowflex" style="margin-top:10px;">
-    <button id="addTrackBtn" style="background:var(--green);color:#04150a;border-color:var(--green);">＋ ADD TRACK</button>
-    <button id="presetTechnoBtn">⚡ PRESET: TECHNO</button>
-    <button id="presetDubstepBtn">🔊 PRESET: DUBSTEP</button>
-    <button id="randomBtn">🎲 RANDOMIZE</button>
-    <button id="clearBtn">🧹 CLEAR ALL</button>
+    <button id="addTrackBtn" style="background:var(--green);color:#04150a;border-color:var(--green);">＋ ADD A TRACK (new sound row)</button>
+    <button id="presetTechnoBtn">⚡ READY-MADE BEAT: TECHNO</button>
+    <button id="presetDubstepBtn">🔊 READY-MADE BEAT: DUBSTEP</button>
+    <button id="randomBtn">🎲 SURPRISE ME (random beat)</button>
+    <button id="clearBtn">🧹 CLEAR THE WHOLE GRID</button>
+  </div>
+</div>
+
+<div class="sectionHead">2 · 🎧 Scratch Decks — play &amp; scratch your own songs</div>
+<p class="sectionSub">Load a song from your phone onto a deck, play it, drag the round platter to scratch, and blend decks together with the crossfader. Skip this section if you only want to make beats.</p>
+
+<!-- ================= 4-DECK DJ SYSTEM ================= -->
+<div class="panel" id="deckPanel" data-fold="closed">
+  <h2>🎧 Scratch Decks A–D — your songs, DJ style</h2>
+  <div class="rowflex">
+    <button id="playAllBtn" style="background:var(--green);color:#04150a;border-color:var(--green);">▶▶ PLAY ALL</button>
+    <button id="stopAllBtn">⏹ STOP ALL</button>
+    <span class="note">Load a different song on each deck, play them together, and blend with the crossfader below. Tap a deck's name to open or close it.</span>
+  </div>
+  <div class="ctl" style="margin-top:8px;">
+    <label class="lbl">Crossfader — blend left decks ↔ right decks <span class="val" id="xfVal">CENTER</span><span class="hint">Each deck is assigned to the left or right side — tap its “Crossfader side” button to switch it.</span></label>
+    <div class="rowflex"><span class="note">◀ L</span>
+      <input type="range" id="xfader" min="-50" max="50" value="0" style="flex:1;">
+    <span class="note">R ▶</span></div>
+  </div>
+  <div id="decksWrap"></div>
+  <div class="note">🍹 <b>Mashup trick:</b> put one song on Deck A in <b>Instrumental</b> stem mode and another
+  on Deck B in <b>Vocals Only</b> mode, match the BPMs (TAP + SYNC), and you get the vocals of one song
+  riding the beat of another. Stem modes are the classic karaoke center-channel trick — they work best on
+  stereo mixes with the vocal mixed in the center; they are not AI separation, and mono files can't be split
+  (the deck will tell you). No headphone cue on a phone's single output — hold a deck's ▶ to solo-preview it
+  is not possible either, so blend by ear like the old days.</div>
+</div>
+
+<div class="sectionHead">3 · 🎹 Sounds &amp; Instruments — pick what each track plays</div>
+<p class="sectionSub">Tap any sound to hear it. To use a sound in your beat, pick it from the dropdown at the left of a sequencer row (section 1).</p>
+
+<!-- ================= SOUND LIBRARY ================= -->
+<div class="panel" id="libPanel" data-fold="closed">
+  <h2>🎹 Built-in Sounds (117 instruments &amp; drums)</h2>
+  <div class="rowflex">
+    <label class="lbl" style="margin:0;">Show sounds of type
+      <select id="libCatFilter"></select>
+    </label>
+    <span id="libCount" class="tabnote"></span>
+  </div>
+  <div class="libgrid" id="libGrid"></div>
+  <div class="note" style="margin-top:6px;">Tap a sound to hear it. To put it in your beat, choose it from the <b>Sound</b> dropdown at the left of a row in section 1. Every sound is made live by the app — no downloads, works fully offline.</div>
+</div>
+
+<!-- ================= MY SOUNDS (CUSTOM IMPORT) ================= -->
+<div class="panel" id="mySoundsPanel" data-fold="closed">
+  <h2>🎧 My Sounds — add your own sound files</h2>
+  <div id="customDrop">
+    <div style="font-weight:700;color:var(--txt);">Drop your own sound files here</div>
+    <div>…or tap IMPORT SOUNDS and pick as many files as you like — a whole pack at once is fine.</div>
+  </div>
+  <div class="rowflex" style="margin:10px 0;">
+    <button id="importSoundsBtn" style="background:var(--orange);color:#160a00;border-color:var(--orange);">📂 IMPORT SOUND FILES</button>
+    <button id="micRecBtn">🎤 RECORD WITH MICROPHONE</button>
+    <span id="micRecStatus" class="note"></span>
+  </div>
+  <div class="rowflex" style="margin:6px 0;">
+    <input type="text" id="sampleUrl" class="urlin" placeholder="Paste a direct audio file URL (mp3 / wav / ogg …)">
+    <button id="grabUrlBtn">🌐 DOWNLOAD SOUND FROM LINK</button>
+  </div>
+  <div class="note">URL grab works with <b>direct links to audio files</b> only. YouTube / SoundCloud /
+  Spotify page links are web pages, not audio files, and won't work — no ripping here. If the site
+  blocks cross-site fetches, download the file first and import it instead.</div>
+  <div id="customList"></div>
+  <div class="note" style="margin-top:8px;">
+    This slot accepts just about any sound file: MP3, WAV, OGG, Opus, FLAC, M4A/AAC, AIFF, WebM,
+    MP4 audio, 3GP, AMR, CAF, WMA and more — if your device can decode it, it becomes a playable
+    sound you can preview, rename, delete and drop onto any sequencer track, exactly like a built-in.
+    Imported sounds are <b>saved inside the app</b> (IndexedDB) and are still there after you restart it.
+    MIDI files (.mid/.midi) are note files, not audio — they'll be skipped with a note; export them
+    to WAV or MP3 first. Files your device's codec can't decode are reported, never crash the import.
+  </div>
+  <div id="customStatus" class="note" style="color:var(--green);"></div>
+</div>
+
+<div class="sectionHead">4 · 🎛️ Mixer &amp; Effects — shape how it sounds</div>
+<p class="sectionSub">Turn tracks up or down, move them left/right, and add echo and other effects. You never need this section to make a beat — it is for polishing one.</p>
+
+<!-- ================= MIXER / CHANNEL STRIPS (v2.2) ================= -->
+<div class="panel" id="mixerPanel" data-fold="closed">
+  <h2>🎛️ Mixer — loudness &amp; effects for each track</h2>
+  <div class="note">One row per sequencer track. Tap a track name to open its settings: loudness, left/right position, bass/middle/treble, echo and more. Changes are heard live while the beat plays. The <b>Mix</b> button on a sequencer row jumps straight to that track here.</div>
+  <div class="rowflex" style="margin:10px 0;">
+    <label class="lbl" style="margin:0;flex:1 1 200px;">⏱ Echo level (all tracks)
+      <span class="val" id="mixDelayRetVal">90%</span>
+      <input type="range" id="mixDelayRet" min="0" max="120" value="90"></label>
+    <label class="lbl" style="margin:0;flex:1 1 200px;">🌊 Room echo level (all tracks)
+      <span class="val" id="mixReverbRetVal">90%</span>
+      <input type="range" id="mixReverbRet" min="0" max="120" value="90"></label>
+  </div>
+  <div id="mixerStrips"></div>
+</div>
+
+<!-- ================= TRACK LAB: PITCH / SCALE / MORPH / TONE ================= -->
+<div class="panel" id="labPanel" data-fold="closed">
+  <h2>🎚️ Tune One Track — pitch, blending &amp; tone</h2>
+  <div class="rowflex">
+    <label class="lbl" style="margin:0;">Track to tune
+      <select id="labTrackSel" class="labSel"></select></label>
+    <span id="labSoundName" class="tabnote"></span>
+  </div>
+  <h2 style="margin-top:12px;">🎹 Pitch &amp; musical key</h2>
+  <div class="note">Sets which notes this track's melody uses. Not sure? Leave it as-is — everything still sounds fine.</div>
+  <div class="rowflex">
+    <label class="lbl" style="margin:0;">Key
+      <select id="labKey"></select></label>
+    <label class="lbl" style="margin:0;">Scale
+      <select id="labScale"></select></label>
+    <label class="lbl" style="margin:0;">Octave
+      <select id="labOctave">
+        <option value="-2">−2</option><option value="-1">−1</option>
+        <option value="0" selected>0</option><option value="1">+1</option><option value="2">+2</option>
+      </select></label>
+    <span class="note">Root note: <b id="labRootName" style="color:var(--orange);">C3</b></span>
+  </div>
+  <div class="ctl" style="margin-top:6px;">
+    <label class="lbl">Pitch shift up/down (semitones) <span class="val" id="labTransVal">0</span></label>
+    <input type="range" id="labTranspose" min="-12" max="12" value="0">
+  </div>
+  <div id="pianoWrap"></div>
+  <div class="note">Highlighted keys are in the scale. Tap a piano key to hear this track's sound at that
+  note — it also becomes the track's root note. Pitched sounds (bass, synths, keys, pads) play at the
+  root; samples and drums shift pitch in proportion.</div>
+  <h2 style="margin-top:12px;">🌀 Blend with another sound</h2>
+  <div class="rowflex">
+    <label class="lbl" style="margin:0;">Blend with sound
+      <select id="labMorphTarget" class="labSel"></select></label>
+    <span class="note" id="labMorphNote">Blend 0% = just this track's own sound. Higher = more of the other sound mixed in.</span>
+  </div>
+  <div class="ctl" style="margin-top:6px;">
+    <label class="lbl">Blend amount <span class="val" id="labMorphVal">0%</span></label>
+    <input type="range" id="labMorph" min="0" max="100" value="0">
+  </div>
+  <h2 style="margin-top:12px;">🎛️ Tone — how this track's sound is shaped</h2>
+  <div class="grid2">
+    <div class="ctl"><label class="lbl">Brightness filter (lower = darker, muffled) <span class="val" id="labCutVal">18.0k</span></label>
+      <input type="range" id="labCutoff" min="0" max="1000" value="1000"></div>
+    <div class="ctl"><label class="lbl">Filter bite (resonance) <span class="val" id="labResVal">0.7</span></label>
+      <input type="range" id="labRes" min="0" max="200" value="35"></div>
+    <div class="ctl"><label class="lbl">Grit (drive / distortion) <span class="val" id="labDriveVal">0</span></label>
+      <input type="range" id="labDrive" min="0" max="100" value="0"></div>
+    <div class="ctl"><label class="lbl">Fade-in speed (attack) <span class="val" id="labAtkVal">1.0×</span></label>
+      <input type="range" id="labAttack" min="10" max="400" value="100"></div>
+    <div class="ctl"><label class="lbl">Fade-out length (decay) <span class="val" id="labDecVal">1.0×</span></label>
+      <input type="range" id="labDecay" min="10" max="400" value="100"></div>
+  </div>
+</div>
+
+<!-- ================= FX RACK ================= -->
+<div class="panel" id="fxPanel" data-fold="closed">
+  <h2>✨ Master Effects — applied to the DJ decks</h2>
+  <div class="note">These effects change the sound of the scratch decks (section 2). Leave everything at 0 / off for a clean, untouched sound.</div>
+  <button id="killBtn">💀 STOP ALL DECK SOUND (kill switch)</button>
+  <div class="grid2" style="margin-top:10px;">
+    <div class="ctl"><label class="lbl">Grit / distortion <span class="val" id="fxDriveVal">0</span></label>
+      <input type="range" id="fxDrive" min="0" max="100" value="0"></div>
+    <div class="ctl"><label class="lbl">Lo-fi crunch (bitcrush) <span class="val" id="fxCrushVal">off</span></label>
+      <input type="range" id="fxCrush" min="0" max="100" value="0"></div>
+    <div class="ctl"><label class="lbl">Darkness filter — cuts high sounds (lowpass) <span class="val" id="fxLpVal">18k</span></label>
+      <input type="range" id="fxLp" min="0" max="1000" value="1000"></div>
+    <div class="ctl"><label class="lbl">Thin-out filter — cuts bass (highpass) <span class="val" id="fxHpVal">20</span></label>
+      <input type="range" id="fxHp" min="0" max="1000" value="0"></div>
+    <div class="ctl"><label class="lbl">Left / right balance <span class="val" id="fxPanVal">C</span></label>
+      <input type="range" id="fxPan" min="-50" max="50" value="0"></div>
+    <div class="ctl"><label class="lbl">Master volume <span class="val" id="fxMasterVal">90%</span></label>
+      <input type="range" id="fxMaster" min="0" max="120" value="90"></div>
+    <div class="ctl"><label class="lbl">Echo speed <span class="val" id="fxDelayTimeVal">0.28s</span></label>
+      <input type="range" id="fxDelayTime" min="2" max="100" value="28"></div>
+    <div class="ctl"><label class="lbl">Echo amount <span class="val" id="fxDelayMixVal">0%</span></label>
+      <input type="range" id="fxDelayMix" min="0" max="80" value="0"></div>
+    <div class="ctl"><label class="lbl">Room echo amount (reverb) <span class="val" id="fxReverbVal">0%</span></label>
+      <input type="range" id="fxReverb" min="0" max="90" value="0"></div>
+    <div class="ctl"><label class="lbl">DJ decks volume <span class="val" id="deckVolVal">90%</span></label>
+      <input type="range" id="deckVol" min="0" max="120" value="90"></div>
+    <div class="ctl"><label class="lbl">Chopper — cuts sound in rhythm (trance gate) <span class="val" id="fxGateVal">off</span></label>
+      <input type="range" id="fxGate" min="0" max="100" value="0"></div>
+    <div class="ctl"><label class="lbl">Whoosh sweep (phaser) <span class="val" id="fxPhaserVal">off</span></label>
+      <input type="range" id="fxPhaser" min="0" max="90" value="0"></div>
+  </div>
+  <div class="note" style="margin-top:4px;">The chopper cuts the deck sound on and off in time with the beat; the whoosh sweeps up and down like a jet passing. Both save with your project.</div>
+  <h2 style="margin-top:12px;">⚙ DJ Deck Settings</h2>
+  <div class="rowflex">
+    <label class="lbl" style="margin:0;">How the crossfader blends
+      <select id="djXfCurve">
+        <option value="smooth">Smooth (equal power)</option>
+        <option value="sharp">Sharp</option>
+        <option value="cut">Cut (scratch)</option>
+      </select></label>
+    <label class="lbl" style="margin:0;">How far speed/pitch can move
+      <select id="djPitchRange">
+        <option value="8">±8%</option>
+        <option value="16">±16%</option>
+        <option value="50">±50%</option>
+      </select></label>
+    <label class="lbl" style="margin:0;">Snap jump points &amp; loops to the beat
+      <select id="djQuantize">
+        <option value="1">On — snap to beat</option>
+        <option value="0">Off</option>
+      </select></label>
+    <label class="lbl" style="margin:0;">Volume safety limiter (stops harsh clipping)
+      <select id="djLimiter">
+        <option value="1">On</option>
+        <option value="0">Off</option>
+      </select></label>
+  </div>
+  <div class="note" style="margin-top:6px;">Settings save automatically on this device. There is no key-lock:
+  moving a deck's pitch fader changes its speed AND pitch together, like real vinyl.</div>
+</div>
+
+
+<div class="sectionHead">5 · 🎵 Songs &amp; Saving — demos, your songs, export</div>
+<p class="sectionSub">Load a ready-made demo song to remix, record your mix, or save and export your own song as a file.</p>
+
+<!-- ================= DOWNLOADS ================= -->
+<div class="panel" id="dlPanel" data-fold="closed">
+  <h2>🎵 Demo Songs — load one and remix it</h2>
+  <div class="note">Built-in demo songs, ready to grab. <b>Load</b> one into the sequencer to remix it,
+  download it as a finished <b>WAV</b>, or take the <b>.json project</b> to reopen any time.
+  Everything is generated inside the app — no downloads from the internet, no hosting, works offline.</div>
+  <div id="demoList" style="margin-top:10px;"></div>
+  <h2 style="margin-top:14px;">🎙 Record your mix</h2>
+  <div class="note">Record the master output live — decks, sequencer, FX and all — then download the take.</div>
+  <div class="rowflex" style="margin-top:8px;">
+    <button id="recMixBtn">⏺ RECORD MIX</button>
+    <span id="recMixStatus" class="note"></span>
+  </div>
+  <div id="mixList" style="margin-top:6px;"></div>
+  <h2 style="margin-top:14px;">🎒 Save your own song</h2>
+  <div class="note">Made something of your own in the sequencer? It's the same deal — save it as a
+  project file or export it as WAV, any time, right here:</div>
+  <div class="rowflex" style="margin-top:8px;">
+    <button id="ownSaveBtn">⬇ SAVE MY SONG (project file)</button>
+    <button id="ownWavBtn" style="background:var(--magenta);color:#fff;border-color:var(--magenta);">🎵 EXPORT MY SONG (WAV audio)</button>
   </div>
 </div>
 
 <!-- ================= SAVE / EXPORT ================= -->
 <div class="panel" id="savePanel" data-fold="closed">
-  <h2>💾 Save &amp; Export</h2>
+  <h2>💾 Save / Load / Export Your Project</h2>
   <div class="rowflex">
-    <button id="saveProjBtn">⬇ SAVE PROJECT (.json)</button>
-    <button id="loadProjBtn">⬆ LOAD PROJECT</button>
-    <label class="lbl" style="margin:0;">WAV bars
+    <button id="saveProjBtn">⬇ SAVE PROJECT FILE</button>
+    <button id="loadProjBtn">⬆ LOAD PROJECT FILE</button>
+    <label class="lbl" style="margin:0;">Export length (bars)
       <select id="wavBars">
         <option value="1">1</option><option value="2">2</option>
         <option value="4" selected>4</option><option value="6">6</option>
         <option value="8">8</option>
       </select>
     </label>
-    <button id="exportWavBtn" style="background:var(--magenta);color:#fff;border-color:var(--magenta);">🎵 EXPORT WAV</button>
+    <button id="exportWavBtn" style="background:var(--magenta);color:#fff;border-color:var(--magenta);">🎵 EXPORT SONG AS WAV AUDIO</button>
   </div>
   <div class="note" style="margin-top:8px;">
     Project files save your grid, sounds, tempo, swing and FX settings — but
@@ -519,30 +580,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   </div>
 </div>
 
-<div class="note" style="text-align:center;">Fruity McLoops v2.6 — 117 built-in sounds synthesized live, 1–8 bar loops, a channel strip for every sound, per-step melodic notes you can tap to edit and re-roll, per-step velocity (soft / accent) and chance (25–100%), per-track humanize, echo-out on stop with an adjustable tail, 4 DJ decks with stems, plus your own custom sounds. No samples were harmed. 🍊</div>
-
-<!-- ================= DOWNLOADS ================= -->
-<div class="panel" id="dlPanel" data-fold="closed">
-  <h2>⬇ Downloads — Songs</h2>
-  <div class="note">Built-in demo songs, ready to grab. <b>Load</b> one into the sequencer to remix it,
-  download it as a finished <b>WAV</b>, or take the <b>.json project</b> to reopen any time.
-  Everything is generated inside the app — no downloads from the internet, no hosting, works offline.</div>
-  <div id="demoList" style="margin-top:10px;"></div>
-  <h2 style="margin-top:14px;">🎙 Your mixes</h2>
-  <div class="note">Record the master output live — decks, sequencer, FX and all — then download the take.</div>
-  <div class="rowflex" style="margin-top:8px;">
-    <button id="recMixBtn">⏺ RECORD MIX</button>
-    <span id="recMixStatus" class="note"></span>
-  </div>
-  <div id="mixList" style="margin-top:6px;"></div>
-  <h2 style="margin-top:14px;">🎒 Your own songs</h2>
-  <div class="note">Made something of your own in the sequencer? It's the same deal — save it as a
-  project file or export it as WAV, any time, right here:</div>
-  <div class="rowflex" style="margin-top:8px;">
-    <button id="ownSaveBtn">⬇ SAVE MY SONG (.json)</button>
-    <button id="ownWavBtn" style="background:var(--magenta);color:#fff;border-color:var(--magenta);">🎵 EXPORT MY SONG (WAV)</button>
-  </div>
-</div>
+<div class="note" style="text-align:center;">Fruity McLoops v2.7 — reorganized for beginners: 1 make a beat, 2 scratch decks, 3 sounds, 4 mixer &amp; effects, 5 songs &amp; saving. 117 built-in sounds, all made live in the app. 🍊</div>
 
 <input type="file" id="mp3File" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" class="hidden">
 <input type="file" id="projFile" accept=".json,application/json" class="hidden">
@@ -3050,11 +3088,11 @@ function syncDeckBtns(d){
   d.els.playBtn.textContent = d.playing ? "⏸ PAUSE" : "▶ PLAY";
   d.els.playBtn.classList.toggle("on", d.playing);
   d.els.loopBtn.classList.toggle("loopOn", d.loop);
-  d.els.sideBtn.textContent = "SIDE: " + d.side;
+  d.els.sideBtn.textContent = "Crossfader side: " + (d.side === "L" ? "Left" : "Right");
   if (d.els.loopToggle) d.els.loopToggle.classList.toggle("loopOn", d.loopActive);
   (d.els.cuePads || []).forEach((b, i) => {
     b.classList.toggle("set", d.cues[i] != null);
-    b.textContent = "CUE " + (i + 1) + (d.cues[i] != null ? " • " + fmtTime(d.cues[i]) : "");
+    b.textContent = "Jump " + (i + 1) + (d.cues[i] != null ? " • " + fmtTime(d.cues[i]) : "");
   });
 }
 function loadDeckFile(d, file){
@@ -3231,13 +3269,13 @@ function buildDeckUI(){
       '<div class="fname">No song loaded yet</div>' +
       '<div class="rowflex" style="margin:8px 0;">' +
         '<button class="loadBtn" style="background:var(--orange);color:#160a00;border-color:var(--orange);">📂 LOAD SONG</button>' +
-        '<label class="lbl" style="margin:0;">Stem mode ' +
+        '<label class="lbl" style="margin:0;">Vocals / music split ' +
           '<select class="stemSel">' +
             '<option value="full">Full Mix</option>' +
-            '<option value="instrumental">Instrumental (karaoke)</option>' +
+            '<option value="instrumental">Music only — karaoke (instrumental)</option>' +
             '<option value="vocals">Vocals Only (center)</option>' +
           '</select></label>' +
-        '<button class="small stemDlBtn">⬇ STEM WAV</button>' +
+        '<button class="small stemDlBtn">⬇ SAVE SPLIT AS WAV</button>' +
         '<span class="posLabel">0:00 / -0:00</span>' +
         '<span class="posLabel rateLabel">1.00x</span>' +
       '</div>' +
@@ -3245,7 +3283,7 @@ function buildDeckUI(){
       '<canvas class="wave" width="640" height="64"></canvas>' +
       '<div class="deckMain">' +
         '<div class="platterWrap"><div class="platter"><div class="dot"></div><div class="lbl">🍊</div></div>' +
-        '<div class="note">SCRATCH</div></div>' +
+        '<div class="note">Drag round to scratch</div></div>' +
         '<div class="deckCtrls">' +
           '<div class="transport">' +
             '<button class="playBtn">▶ PLAY</button>' +
@@ -3253,56 +3291,57 @@ function buildDeckUI(){
             '<button class="loopBtn">🔁 LOOP</button>' +
           '</div>' +
           '<div class="rowflex">' +
-            '<button class="small brakeBtn">🛑 BRAKE</button>' +
-            '<button class="small spinBtn">🌀 SPINBACK</button>' +
+            '<button class="small brakeBtn" title="Vinyl brake — song slows to a stop">🛑 BRAKE</button>' +
+            '<button class="small spinBtn" title="Spinback — song rewinds fast">🌀 SPINBACK</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="grid2" style="margin-top:8px;">' +
         '<div class="ctl"><label class="lbl">Volume <span class="val volVal">90%</span></label>' +
           '<input type="range" class="volSlider" min="0" max="120" value="90"></div>' +
-        '<div class="ctl"><label class="lbl">Trim / gain <span class="val trimVal">100%</span></label>' +
+        '<div class="ctl"><label class="lbl">Input level (trim) <span class="val trimVal">100%</span></label>' +
           '<input type="range" class="trimSlider" min="0" max="200" value="100"></div>' +
-        '<div class="ctl"><label class="lbl">Pitch fader <span class="val pitchVal">+0.0%</span></label>' +
+        '<div class="ctl"><label class="lbl">Speed / pitch <span class="val pitchVal">+0.0%</span></label>' +
           '<input type="range" class="pitchSlider" min="-100" max="100" value="0"></div>' +
-        '<div class="ctl"><label class="lbl">Pitch range</label>' +
+        '<div class="ctl"><label class="lbl">How far speed/pitch can move</label>' +
           '<select class="pitchRangeSel"><option value="8">±8%</option>' +
           '<option value="16" selected>±16%</option><option value="50">±50%</option></select></div>' +
       '</div>' +
       '<div class="miniGrid">' +
-        '<div class="ctl"><label class="lbl">EQ Low <span class="val eqLowVal">0</span></label>' +
+        '<div class="ctl"><label class="lbl">Bass (low) <span class="val eqLowVal">0</span></label>' +
           '<input type="range" class="eqLow" min="-50" max="50" value="0"></div>' +
-        '<div class="ctl"><label class="lbl">EQ Mid <span class="val eqMidVal">0</span></label>' +
+        '<div class="ctl"><label class="lbl">Middle <span class="val eqMidVal">0</span></label>' +
           '<input type="range" class="eqMid" min="-50" max="50" value="0"></div>' +
-        '<div class="ctl"><label class="lbl">EQ High <span class="val eqHighVal">0</span></label>' +
+        '<div class="ctl"><label class="lbl">Treble (high) <span class="val eqHighVal">0</span></label>' +
           '<input type="range" class="eqHigh" min="-50" max="50" value="0"></div>' +
       '</div>' +
       '<div class="rowflex" style="margin-top:4px;">' +
-        '<label class="lbl" style="margin:0;">BPM <input type="number" class="bpmInput" min="40" max="240" step="0.1" style="width:74px;" placeholder="—"></label>' +
-        '<button class="small tapBtn">👆 TAP</button>' +
-        '<button class="small syncBtn">🎯 SYNC TO A</button>' +
+        '<label class="lbl" style="margin:0;">Song speed (BPM) <input type="number" class="bpmInput" min="40" max="240" step="0.1" style="width:74px;" placeholder="—"></label>' +
+        '<button class="small tapBtn">👆 TAP THE BEAT</button>' +
+        '<button class="small syncBtn">🎯 MATCH DECK A SPEED</button>' +
         '<span class="note bpmNote"></span>' +
       '</div>' +
       '<div class="rowflex" style="margin-top:6px;">' +
-        '<label class="lbl" style="margin:0;">Deck FX <select class="fxSel"></select></label>' +
-        '<label class="lbl" style="margin:0;">Division <select class="fxDivSel"></select></label>' +
+        '<label class="lbl" style="margin:0;">Deck effect <select class="fxSel"></select></label>' +
+        '<label class="lbl" style="margin:0;">Effect rhythm <select class="fxDivSel"></select></label>' +
       '</div>' +
-      '<div class="ctl"><label class="lbl">FX amount <span class="val fxAmtVal">50%</span></label>' +
+      '<div class="ctl"><label class="lbl">Effect amount <span class="val fxAmtVal">50%</span></label>' +
         '<input type="range" class="fxAmtSlider" min="0" max="100" value="50"></div>' +
+      '<div class="note" style="margin-top:8px;">Jump points — tap to set a point in the song, tap again to jump back to it, hold to clear:</div>' +
       '<div class="cueRow"></div>' +
       '<div class="rowflex" style="margin-top:6px;">' +
-        '<span class="note" style="font-weight:700;color:var(--txt);">LOOP</span>' +
-        '<button class="small loopInBtn">IN</button>' +
-        '<button class="small loopOutBtn">OUT</button>' +
-        '<button class="small autoLoopBtn" data-beats="1">1</button>' +
-        '<button class="small autoLoopBtn" data-beats="2">2</button>' +
-        '<button class="small autoLoopBtn" data-beats="4">4</button>' +
-        '<button class="small autoLoopBtn" data-beats="8">8</button>' +
-        '<button class="small loopToggle">LOOP OFF</button>' +
+        '<span class="note" style="font-weight:700;color:var(--txt);">Repeat a section:</span>' +
+        '<button class="small loopInBtn">Start here</button>' +
+        '<button class="small loopOutBtn">End here</button>' +
+        '<button class="small autoLoopBtn" data-beats="1">1 beat</button>' +
+        '<button class="small autoLoopBtn" data-beats="2">2 beats</button>' +
+        '<button class="small autoLoopBtn" data-beats="4">4 beats</button>' +
+        '<button class="small autoLoopBtn" data-beats="8">8 beats</button>' +
+        '<button class="small loopToggle">Repeat: OFF</button>' +
         '<span class="note loopLabel"></span>' +
       '</div>' +
       '<div class="rowflex" style="margin-top:8px;">' +
-        '<button class="small chopBtn">✂ SAMPLE TO MY SOUNDS</button>' +
+        '<button class="small chopBtn">✂ CUT A PIECE INTO MY SOUNDS</button>' +
         '<label class="lbl" style="margin:0;">from <input type="number" class="chopStart" step="0.1" min="0" style="width:70px;" placeholder="start s"></label>' +
         '<label class="lbl" style="margin:0;">to <input type="number" class="chopEnd" step="0.1" min="0" style="width:70px;" placeholder="end s"></label>' +
         '<span class="note">(blank = use loop region)</span>' +
@@ -3349,7 +3388,7 @@ function buildDeckUI(){
     const cueRow = q(".cueRow");
     for (let i = 0; i < 4; i++){
       const b = document.createElement("button");
-      b.className = "cuePad"; b.textContent = "CUE " + (i + 1);
+      b.className = "cuePad"; b.textContent = "Jump " + (i + 1);
       let pressTimer = null, longPressed = false;
       b.addEventListener("pointerdown", ev => {
         longPressed = false;
@@ -3448,7 +3487,7 @@ function buildDeckUI(){
     E.loopToggle.addEventListener("click", () => {
       if (d.loopIn == null || d.loopOut == null){ status("Set loop IN and OUT points first (or use an auto-loop)."); return; }
       setLoopActive(d, !d.loopActive);
-      E.loopToggle.textContent = d.loopActive ? "LOOP ON" : "LOOP OFF";
+      E.loopToggle.textContent = d.loopActive ? "Repeat: ON" : "Repeat: OFF";
     });
     q(".chopBtn").addEventListener("click", () => chopDeckSample(d));
     /* drag & drop onto the card */
@@ -3681,7 +3720,7 @@ function soundOptionsHTML(selected){
     cids.forEach(id => { h += '<option value="' + id + '"' + (id === selected ? " selected" : "") + ">🎧 " + (CUSTOM_NAMES[id] || "Custom Sound") + "</option>"; });
     h += "</optgroup>";
   }
-  h += '<option value="' + MP3_SOUND + '"' + (selected === MP3_SOUND ? " selected" : "") + ">MP3 One-Shot</option>";
+  h += '<option value="' + MP3_SOUND + '"' + (selected === MP3_SOUND ? " selected" : "") + ">Song from Deck A (one-shot)</option>";
   return h;
 }
 function renderTracks(){
@@ -3690,7 +3729,7 @@ function renderTracks(){
   /* ruler */
   const ruler = document.createElement("div"); ruler.className = "ruler";
   const rsp = document.createElement("div"); rsp.className = "rspacer";
-  rsp.textContent = "TRACKS ▸ " + MAX_STEPS + " steps (8 bars) ▸";
+  rsp.textContent = "Each row = 1 sound → tap squares →";
   ruler.appendChild(rsp);
   const rcells = document.createElement("div"); rcells.className = "rcells";
   for (let i = 0; i < MAX_STEPS; i++){
@@ -3716,11 +3755,14 @@ function trackRowEl(tr){
   const sel = document.createElement("select");
   sel.innerHTML = soundOptionsHTML(tr.sound);
   sel.addEventListener("change", () => { tr.sound = sel.value; renderMixer(); autosave(); });
+  const selLab = document.createElement("div"); selLab.className = "miniLabel";
+  selLab.textContent = "Sound for this row";
+  head.appendChild(selLab);
   head.appendChild(sel);
   /* v2.3: per-step melody pattern for this track */
   const melSel = document.createElement("select");
   melSel.className = "melSel";
-  melSel.title = "Melody (v2.3) — per-step notes from this track's key & scale";
+  melSel.title = "Melody — makes this row play a tune (different notes) instead of one pitch";
   MELODY_PATTERN_NAMES.forEach(p => {
     const o = document.createElement("option");
     o.value = p; o.textContent = "🎵 " + MELODY_PATTERNS[p].label;
@@ -3733,11 +3775,14 @@ function trackRowEl(tr){
     tr.notes = applyMelodyPattern(tr, tr.melody, tr.melodySeed);
     renderTracks(); autosave();
   });
+  const melLab = document.createElement("div"); melLab.className = "miniLabel";
+  melLab.textContent = "Melody (tune)";
+  head.appendChild(melLab);
   head.appendChild(melSel);
   /* v2.4: 🎲 re-roll this track's melody with a fresh seed */
   const bRoll = document.createElement("button");
-  bRoll.textContent = "🎲";
-  bRoll.className = "small";
+  bRoll.textContent = "🎲 Invent a new melody";
+  bRoll.className = "small rollBtn";
   bRoll.title = "Surprise me — re-roll this track's melody with a fresh seed (Random / Walk keep their pattern, anything else switches to Random)";
   bRoll.addEventListener("click", () => {
     const pat = rerollMelody(tr);
@@ -3745,8 +3790,9 @@ function trackRowEl(tr){
     renderTracks(); autosave();
   });
   head.appendChild(bRoll);
-  const mkSlider = (label, min, max, val, fn) => {
+  const mkSlider = (label, min, max, val, fn, tip) => {
     const d = document.createElement("div"); d.className = "mini";
+    if (tip) d.title = tip;
     const s = document.createElement("span"); s.textContent = label;
     const r = document.createElement("input");
     r.type = "range"; r.min = min; r.max = max; r.value = val;
@@ -3754,31 +3800,31 @@ function trackRowEl(tr){
     d.appendChild(s); d.appendChild(r);
     return d;
   };
-  head.appendChild(mkSlider("VOL", 0, 100, Math.round(tr.volume * 100), v => {
+  head.appendChild(mkSlider("Loud", 0, 100, Math.round(tr.volume * 100), v => {
     tr.volume = v / 100;
     const n = trackNodes.get(tr.id); if (n) n.gain.gain.setTargetAtTime(tr.volume, ctx.currentTime, 0.02);
     autosave();
-  }));
-  head.appendChild(mkSlider("PAN", -50, 50, Math.round(tr.pan * 50), v => {
+  }, "Loudness of this row"));
+  head.appendChild(mkSlider("L/R", -50, 50, Math.round(tr.pan * 50), v => {
     tr.pan = v / 50;
     const n = trackNodes.get(tr.id); if (n) applyChannelToChain(n, tr);
     autosave();
-  }));
-  head.appendChild(mkSlider("HUM", 0, 100, sanitizeHumanize(tr.humanize), v => {
+  }, "Left / right position of this row"));
+  head.appendChild(mkSlider("Human", 0, 100, sanitizeHumanize(tr.humanize), v => {
     tr.humanize = sanitizeHumanize(v); autosave();
-  }));
+  }, "Human feel — loose timing and loudness, like a real player"));
   const btns = document.createElement("div"); btns.className = "tbtns";
-  const bM = document.createElement("button"); bM.textContent = "M";
+  const bM = document.createElement("button"); bM.textContent = "Mute";
   bM.className = tr.mute ? "mOn" : "";
-  bM.title = "Mute"; bM.addEventListener("click", () => { tr.mute = !tr.mute; bM.className = tr.mute ? "mOn" : ""; autosave(); });
-  const bCH = document.createElement("button"); bCH.textContent = "CH";
-  bCH.title = "Open this track's channel strip in the Mixer";
+  bM.title = "Mute — silence this row"; bM.addEventListener("click", () => { tr.mute = !tr.mute; bM.className = tr.mute ? "mOn" : ""; autosave(); });
+  const bCH = document.createElement("button"); bCH.textContent = "Mix";
+  bCH.title = "Open this track in the Mixer (section 4)";
   bCH.addEventListener("click", () => openChannelStrip(tr));
-  const bS = document.createElement("button"); bS.textContent = "S";
+  const bS = document.createElement("button"); bS.textContent = "Solo";
   bS.className = tr.solo ? "sOn" : "";
-  bS.title = "Solo"; bS.addEventListener("click", () => { tr.solo = !tr.solo; bS.className = tr.solo ? "sOn" : ""; autosave(); });
-  const bC = document.createElement("button"); bC.textContent = "CLR";
-  bC.title = "Clear row"; bC.addEventListener("click", () => {
+  bS.title = "Solo — hear only this row"; bS.addEventListener("click", () => { tr.solo = !tr.solo; bS.className = tr.solo ? "sOn" : ""; autosave(); });
+  const bC = document.createElement("button"); bC.textContent = "Clear";
+  bC.title = "Clear every square in this row"; bC.addEventListener("click", () => {
     tr.steps.fill(false);
     tr.notes = defaultNotes(); tr.melody = "off";
     tr.melodySeed = undefined; tr.notesEdited = false;
@@ -3786,7 +3832,7 @@ function trackRowEl(tr){
     renderTracks(); autosave();
   });
   const bX = document.createElement("button"); bX.textContent = "✕";
-  bX.title = "Remove track"; bX.addEventListener("click", () => {
+  bX.title = "Remove this whole track row"; bX.addEventListener("click", () => {
     tracks = tracks.filter(x => x.id !== tr.id);
     renderTracks(); autosave();
   });
@@ -3891,6 +3937,12 @@ function setupFolders(){
     if (panel.dataset.fold === "closed") panel.classList.add("closed");
     h2.addEventListener("click", () => panel.classList.toggle("closed"));
   });
+  document.querySelectorAll("#jumpNav a").forEach(a => {
+    a.addEventListener("click", () => {
+      const t = document.querySelector(a.getAttribute("href"));
+      if (t) t.classList.remove("closed");
+    });
+  });
 }
 const stripEls = new Map();
 function fmtEq(v){ return isEqKill(v) ? "KILL" : eqDbFromSlider(v).toFixed(0) + " dB"; }
@@ -3911,7 +3963,7 @@ function renderMixer(){
     const title = document.createElement("span");
     title.textContent = (i + 1) + ". " + soundLabel(tr.sound);
     const meta = document.createElement("span"); meta.className = "chanMeta";
-    meta.textContent = soundCategory(tr.sound) + " channel";
+    meta.textContent = soundCategory(tr.sound) + " — tap to open settings";
     const dotM = document.createElement("span"); dotM.className = "dotM" + (tr.mute ? " on" : ""); dotM.textContent = "MUTE";
     const dotS = document.createElement("span"); dotS.className = "dotS" + (tr.solo ? " on" : ""); dotS.textContent = "SOLO";
     sum.appendChild(title); sum.appendChild(meta); sum.appendChild(dotM); sum.appendChild(dotS);
@@ -3931,37 +3983,37 @@ function renderMixer(){
       return ctl;
     };
     const node = () => trackNodes.get(tr.id);
-    grid.appendChild(slider("Volume", 0, 100, Math.round(tr.volume * 100),
+    grid.appendChild(slider("Loudness", 0, 100, Math.round(tr.volume * 100),
       v => v + "%", v => { tr.volume = v / 100; applyChannelToChain(node(), tr); }));
-    grid.appendChild(slider("Pan", -50, 50, Math.round(tr.pan * 50),
+    grid.appendChild(slider("Left / right", -50, 50, Math.round(tr.pan * 50),
       v => fmtPan(v / 50), v => { tr.pan = v / 50; applyChannelToChain(node(), tr); }));
-    grid.appendChild(slider("Transpose", -12, 12, tr.transpose || 0,
+    grid.appendChild(slider("Pitch shift", -12, 12, tr.transpose || 0,
       v => (v > 0 ? "+" : "") + v + " st", v => { tr.transpose = v; }));
-    grid.appendChild(slider("EQ Low", -50, 50, tr.chan.eqLow,
+    grid.appendChild(slider("Bass (low tones)", -50, 50, tr.chan.eqLow,
       fmtEq, v => { tr.chan.eqLow = v; applyChannelToChain(node(), tr); }));
-    grid.appendChild(slider("EQ Mid", -50, 50, tr.chan.eqMid,
+    grid.appendChild(slider("Middle tones", -50, 50, tr.chan.eqMid,
       fmtEq, v => { tr.chan.eqMid = v; applyChannelToChain(node(), tr); }));
-    grid.appendChild(slider("EQ High", -50, 50, tr.chan.eqHigh,
+    grid.appendChild(slider("Treble (high tones)", -50, 50, tr.chan.eqHigh,
       fmtEq, v => { tr.chan.eqHigh = v; applyChannelToChain(node(), tr); }));
-    grid.appendChild(slider("Tone cutoff", 0, 1000, sliderFromCutoff(tr.tone.cutoff),
+    grid.appendChild(slider("Brightness filter", 0, 1000, sliderFromCutoff(tr.tone.cutoff),
       v => Math.round(cutoffFromSlider(v)) + " Hz",
       v => { tr.tone.cutoff = cutoffFromSlider(v); applyToneToChain(node(), tr); }));
-    grid.appendChild(slider("Tone drive", 0, 100, tr.tone.drive,
+    grid.appendChild(slider("Grit (drive)", 0, 100, tr.tone.drive,
       v => String(v), v => { tr.tone.drive = v; applyToneToChain(node(), tr); }));
-    grid.appendChild(slider("Attack", 10, 400, Math.round(tr.tone.attack * 100),
+    grid.appendChild(slider("Fade-in speed (attack)", 10, 400, Math.round(tr.tone.attack * 100),
       v => (v / 100).toFixed(1) + "×", v => { tr.tone.attack = v / 100; }));
-    grid.appendChild(slider("Decay", 10, 400, Math.round(tr.tone.decay * 100),
+    grid.appendChild(slider("Fade-out length (decay)", 10, 400, Math.round(tr.tone.decay * 100),
       v => (v / 100).toFixed(1) + "×", v => { tr.tone.decay = v / 100; }));
-    grid.appendChild(slider("Morph amount", 0, 100, tr.morph || 0,
+    grid.appendChild(slider("Blend amount", 0, 100, tr.morph || 0,
       v => v + "%", v => { tr.morph = v; }));
-    grid.appendChild(slider("⏱ Delay send", 0, 100, tr.chan.delaySend,
+    grid.appendChild(slider("⏱ Echo amount", 0, 100, tr.chan.delaySend,
       v => v + "%", v => { tr.chan.delaySend = v; applyChannelToChain(node(), tr); }));
-    grid.appendChild(slider("🌊 Reverb send", 0, 100, tr.chan.reverbSend,
+    grid.appendChild(slider("🌊 Room echo amount", 0, 100, tr.chan.reverbSend,
       v => v + "%", v => { tr.chan.reverbSend = v; applyChannelToChain(node(), tr); }));
     body.appendChild(grid);
     const row = document.createElement("div"); row.className = "rowflex"; row.style.marginTop = "8px";
     const mLab = document.createElement("label"); mLab.className = "lbl"; mLab.style.margin = "0";
-    mLab.textContent = "Morph into ";
+    mLab.textContent = "Blend with sound ";
     const mSel = document.createElement("select");
     mSel.innerHTML = '<option value="">— none —</option>' + soundOptionsHTML(tr.morphTarget || "");
     mSel.value = tr.morphTarget || "";
@@ -3980,12 +4032,12 @@ function renderMixer(){
       tr.solo = !tr.solo; bS.textContent = tr.solo ? "🎯 SOLO ON" : "🎯 SOLO";
       dotS.className = "dotS" + (tr.solo ? " on" : ""); renderTracks(); autosave();
     });
-    const bP = mkBtn("▶ PREVIEW", () => {
+    const bP = mkBtn("▶ HEAR IT", () => {
       ensureCtx();
       const n = node();
       playTrackSound(ctx, n ? n.input : N.seqBus, ctx.currentTime + 0.02, tr, mp3.buffer, soundOpts(tr, 0, stepDur()));
     });
-    const bR = mkBtn("↺ RESET CHANNEL", () => {
+    const bR = mkBtn("↺ RESET THIS TRACK", () => {
       tr.chan = defaultChannel(); tr.tone = defaultTone();
       tr.morph = 0; tr.morphTarget = ""; tr.volume = 0.9; tr.pan = 0; tr.transpose = 0;
       buildTrackNodes(); renderTracks(); autosave();
@@ -4149,7 +4201,7 @@ function renderLibrary(){
     count++;
     const b = document.createElement("button");
     b.className = "libbtn";
-    b.innerHTML = "MP3 One-Shot<small>Your loaded MP3</small>";
+    b.innerHTML = "Song from Deck A<small>Plays a piece of your loaded song</small>";
     b.addEventListener("click", () => previewSound(MP3_SOUND));
     grid.appendChild(b);
   }
@@ -4254,13 +4306,13 @@ function renderDownloads(){
     card.appendChild(head);
     const row = document.createElement("div"); row.className = "rowflex"; row.style.marginTop = "6px";
     const mk = (label, fn, hot) => { const b = document.createElement("button"); b.className = "small"; b.textContent = label; if (hot){ b.style.background = "var(--green)"; b.style.color = "#04150a"; } b.addEventListener("click", fn); return b; };
-    row.appendChild(mk("▶ LOAD INTO SEQUENCER", () => {
+    row.appendChild(mk("▶ OPEN IN BEAT GRID (remix it)", () => {
       stopSeq();
       applyState(demoState(d)); autosave();
       status("Demo loaded: " + d.name + " (" + d.genre + ") — hit sequencer PLAY!");
     }, true));
-    row.appendChild(mk("🎵 DOWNLOAD WAV", () => downloadDemoWav(d)));
-    row.appendChild(mk("⬇ DOWNLOAD .JSON", () => {
+    row.appendChild(mk("🎵 DOWNLOAD AS WAV AUDIO", () => downloadDemoWav(d)));
+    row.appendChild(mk("⬇ DOWNLOAD PROJECT FILE", () => {
       download(d.id + ".fruity.json", new Blob([serializeProject(demoState(d))], { type: "application/json" }));
       status(d.name + " project file downloaded.");
     }));
