@@ -23,8 +23,8 @@ BUILD = f"{APP_ROOT}/manual-build"
 APP_ID = "com.delukz.fruitymcloops"
 MIN_SDK = "24"
 TARGET_SDK = "35"
-VERSION_CODE = "9"
-VERSION_NAME = "2.7"
+VERSION_CODE = "10"
+VERSION_NAME = "2.8"
 
 ENV = dict(os.environ)
 _jdk_candidates = []

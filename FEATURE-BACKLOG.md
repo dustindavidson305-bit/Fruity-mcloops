@@ -9,11 +9,11 @@ off here, and add at least one new idea each week.
   other (e.g. House → Dubstep) with one morph slider move.
 - [ ] Beat-matched transitions — deck-to-deck transitions that auto-match BPM
   and phase (builds on the existing `syncRate` helper).
-- [ ] More demo songs — keep growing the Downloads page (8 in v2.3).
+- [ ] More demo songs — keep growing the Downloads page (9 in v2.8).
 - [ ] More sounds / instruments — keep growing the synthesized library
   (117 sounds in v2.5, zero samples).
-- [ ] Step ratchet / retrigger — a lit step fires 2x/3x/4x inside its
-  slot (trap hats), same edit-mode pattern as velocity/chance.
+- [ ] Ratchet ramp — ratchet hits get louder/quieter across the roll
+  (crescendo hat rolls), set per step in Repeat mode.
 
 ## Shipped
 
@@ -53,3 +53,9 @@ off here, and add at least one new idea each week.
   EQ → bass/middle/treble, etc.), hint text under non-obvious
   controls, version-history note wall replaced with a short how-to,
   jump nav opens its panel. No features removed. PWA cache bump.
+- [x] v2.8 — step ratchet / retrigger (🔁 Repeat mode cycles a lit
+  step 1x→2x→3x→4x inside its slot, ×N shown on the cell, saved in
+  projects, bar tools carry it, live playback + WAV export), new
+  "Trap Door" demo song showcasing hat ratchets (9 demos), edit
+  modes (Velocity/Chance/Repeat) now mutually exclusive, PWA cache
+  bump.

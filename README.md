@@ -109,6 +109,11 @@ v2.1's FX wiring expected but never rendered.
   text where the purpose isn't obvious. Sections still fold (tap the
   title), the jump nav opens its section, and status messages live in
   a sticky bar at the top.
+- **Step repeats (v2.8)** — 🔁 Repeat mode makes a lit step fire
+  2x/3x/4x inside its own slot (trap hat rolls), shown as ×N on the
+  cell, saved in projects, carried by the bar tools, and heard in
+  both live playback and WAV export. Ships with a ninth demo song,
+  "Trap Door", built around ratcheted hats.
 
 ## Get it
 

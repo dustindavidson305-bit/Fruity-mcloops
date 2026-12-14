@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v2.7 in-app version text is 2.7",
-  html.includes("v2.7") && html.includes("Fruity McLoops v2.7") &&
-  html.includes("mix it all • v2.7"));
+check("v2.8 in-app version text is 2.8",
+  html.includes("v2.8") && html.includes("Fruity McLoops v2.8") &&
+  html.includes("mix it all • v2.8"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -763,9 +763,9 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v2.7 PWA cache bumped to v2.7",
+check("v2.8 PWA cache bumped to v2.8",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v2.7"));
+    .includes("fruity-mcloops-v2.8"));
 
 /* ---------- v2.5: step velocity ---------- */
 check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
@@ -957,8 +957,8 @@ check("v2.6 scheduler + WAV export apply chance and humanize",
 check("v2.6 Human slider per track + bar tools carry prob",
   html.includes('"Human"') && html.includes("copyBarProb(tr.prob") &&
   html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
-check("v2.7 version text updated",
-  html.includes("v2.7</div>") && html.includes("Fruity McLoops v2.7"));
+check("v2.8 version text updated",
+  html.includes("v2.8</div>") && html.includes("Fruity McLoops v2.8"));
 
 
 /* ---------- v2.7: beginner layout reorganization ---------- */
@@ -998,6 +998,83 @@ check("v2.7 version text updated",
      "mixerStrips","tracks","seqPlayBtn","demoList","saveProjBtn","exportWavBtn","recMixBtn"]
       .every(id => html.includes('id="' + id + '"')));
 }
+
+
+/* ---------- v2.8: step ratchet / retrigger + Trap Door demo ---------- */
+check("v2.8 ratchet levels are 1/2/3/4",
+  JSON.stringify(FM.RATCHET_LEVELS) === JSON.stringify([1, 2, 3, 4]));
+check("v2.8 defaultRatchets is 128 x 1",
+  FM.defaultRatchets().length === 128 && FM.defaultRatchets().every(v => v === 1));
+check("v2.8 sanitizeRatchets clamps junk + pads",
+  FM.sanitizeRatchets([2, 3, 9, "x"]).length === 128 &&
+  FM.sanitizeRatchets([2, 3, 9, "x"])[0] === 2 &&
+  FM.sanitizeRatchets([2, 3, 9, "x"])[2] === 1 &&
+  FM.sanitizeRatchets(null).every(v => v === 1));
+{
+  const tr = FM.mkTrack("hat");
+  check("v2.8 mkTrack carries ratchet 1 everywhere",
+    tr.ratchet.length === 128 && tr.ratchet.every(v => v === 1));
+  check("v2.8 cycleStepRatchet walks 1->2->3->4->1",
+    FM.cycleStepRatchet(tr, 0) === 2 && FM.cycleStepRatchet(tr, 0) === 3 &&
+    FM.cycleStepRatchet(tr, 0) === 4 && FM.cycleStepRatchet(tr, 0) === 1);
+  check("v2.8 cycleStepRatchet ignores out-of-range",
+    FM.cycleStepRatchet(tr, -1) === 1 && FM.cycleStepRatchet(tr, 999) === 1 &&
+    FM.ratchetAtStep(null, 0) === 1 && FM.ratchetAtStep({}, 0) === 1);
+  FM.cycleStepRatchet(tr, 14); FM.cycleStepRatchet(tr, 14); /* 3x */
+  check("v2.8 ratchets sparse pairs round-trip, only non-1 stored",
+    JSON.stringify(FM.ratchetsToPairs(tr.ratchet)) === JSON.stringify([[14, 3]]) &&
+    JSON.stringify(FM.pairsToRatchets(FM.ratchetsToPairs(tr.ratchet))) === JSON.stringify(tr.ratchet));
+  const base = FM.defaultRatchets(); base[0] = 4; base[4] = 2;
+  check("v2.8 copyBarRatchet / clearBarRatchet / fillLoopRatchet",
+    FM.copyBarRatchet(base, 0, 3)[48] === 4 && FM.copyBarRatchet(base, 0, 3)[52] === 2 &&
+    base[48] === 1 &&
+    FM.clearBarRatchet(FM.copyBarRatchet(base, 0, 3), 3)[48] === 1 &&
+    FM.fillLoopRatchet(base, 0, 2)[16] === 4 && FM.fillLoopRatchet(base, 0, 2)[32] === 1);
+  const st = { bpm: 140, swing: 0, loopBars: 4, fx: Object.assign({}, FM.DEFAULT_FX), tracks: [tr] };
+  const back = FM.parseProject(FM.serializeProject(st)).tracks[0];
+  check("v2.8 ratchet survives project round-trip",
+    back.ratchet[14] === 3 && back.ratchet[0] === 1);
+  const old = FM.parseProject(JSON.stringify({ app: "FruityMcLoops", version: 4, bpm: 120, swing: 0,
+    loopBars: 4, fx: FM.DEFAULT_FX,
+    tracks: [{ sound: "kick", steps: "x".padEnd(128, ".") }] })).tracks[0];
+  check("v2.8 old project defaults ratchet 1",
+    old.ratchet.every(v => v === 1));
+}
+check("v2.8 ratchetOffsets splits the slot evenly, stays inside it",
+  JSON.stringify(FM.ratchetOffsets(1, 0.12)) === JSON.stringify([0]) &&
+  JSON.stringify(FM.ratchetOffsets(2, 0.12)) === JSON.stringify([0, 0.06]) &&
+  FM.ratchetOffsets(3, 0.12).length === 3 &&
+  Math.abs(FM.ratchetOffsets(3, 0.12)[2] - 0.08) < 1e-9 &&
+  FM.ratchetOffsets(4, 0.12).every(o => o >= 0 && o < 0.12) &&
+  JSON.stringify(FM.ratchetOffsets(9, 0.12)) === JSON.stringify([0]));
+{
+  const demo = FM.DEMO_SONGS.find(d => d.id === "trap-door");
+  check("v2.8 Trap Door demo exists (9 demos now)",
+    !!demo && FM.DEMO_SONGS.length === 9 && demo.genre === "Trap");
+  const st = FM.demoToState(demo);
+  const hat = st.tracks.find(t => t.sound === "hat");
+  const clap = st.tracks.find(t => t.sound === "clapstack");
+  check("v2.8 Trap Door ratchets land on lit steps",
+    hat.ratchet[14] === 3 && hat.ratchet[46] === 4 && hat.steps[14] && hat.steps[46] &&
+    clap.ratchet[60] === 2 && clap.steps[60] &&
+    st.tracks.every(t => t.ratchet.every((v, i) => v === 1 || t.steps[i])));
+  check("v2.8 every demo still builds a valid state",
+    FM.DEMO_SONGS.every(d => { const s2 = FM.demoToState(d);
+      return s2 && s2.tracks.length > 0 && s2.tracks.every(t => t.ratchet.length === 128); }));
+}
+check("v2.8 repeat UI exists (mode button, CSS, click wiring)",
+  html.includes('id="ratchetModeBtn"') && html.includes("Repeat: OFF") &&
+  html.includes(".cell.on.ratchet") && html.includes("cycleStepRatchet(tr, i)") &&
+  html.includes("🔁 Repeat mode"));
+check("v2.8 scheduler + WAV export apply ratchet offsets",
+  (html.match(/ratchetOffsets\(ratchetAtStep\(tr, /g) || []).length >= 2);
+check("v2.8 bar tools + row clear carry ratchet",
+  html.includes("copyBarRatchet(tr.ratchet") &&
+  html.includes("fillLoopRatchet(tr.ratchet") && html.includes("clearBarRatchet(tr.ratchet") &&
+  html.includes("tr.ratchet = defaultRatchets()"));
+check("v2.8 edit modes are mutually exclusive",
+  html.includes("if (ratchetMode && velMode") && html.includes("if (probMode && ratchetMode") &&
+  html.includes("if (velMode && ratchetMode"));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

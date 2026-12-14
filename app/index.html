@@ -105,6 +105,7 @@ label.lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1
 .cell.on.velAccent{background:#ffc46b;border-color:#ffe1a1;box-shadow:0 0 16px rgba(255,180,60,1);}
 .cell.on.prob{border-style:dashed;color:#1a0d00;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .cell.on.prob75{opacity:.85;}.cell.on.prob50{opacity:.62;}.cell.on.prob25{opacity:.42;}
+.cell.on.ratchet{color:#1a0d00;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 13px rgba(255,209,102,.95);}
 .cell.mel{color:#ffd166;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .cell.now{outline:2px solid var(--cyan);outline-offset:-1px;}
 .cell.on.now{outline-color:#fff;}
@@ -240,7 +241,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 </div>
 
 <h1>🍊 <span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-<div class="tagline">Make beats • scratch songs • mix it all • v2.7</div>
+<div class="tagline">Make beats • scratch songs • mix it all • v2.8</div>
 <nav id="jumpNav">
   <a href="#seqPanel">1 🥁 Make a Beat</a><a href="#deckPanel">2 🎧 Scratch Decks</a>
   <a href="#libPanel">3 🎹 Sounds</a><a href="#mySoundsPanel">🎧 My Sounds</a>
@@ -264,6 +265,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
       <input type="range" id="echoOutMs" min="500" max="6000" step="100" value="2600" style="width:90px;vertical-align:middle;">
       <span id="echoOutMsVal" class="val">2.6s</span></label>
     <button id="probModeBtn" class="small" title="🎯 Chance mode: turn ON, then tap a lit square to set how often it plays — 100% → 75% → 50% → 25%. Dashed, dimmer squares are the maybes.">🎯 Chance: OFF</button>
+    <button id="ratchetModeBtn" class="small" title="🔁 Repeat mode: turn ON, then tap a lit square to make it fire 2, 3 or 4 times inside its slot (trap-style hat rolls). Tap again to go back to once.">🔁 Repeat: OFF</button>
     <button id="velModeBtn" class="small" title="🎚️ Velocity mode: turn ON, then tap a lit square to change its loudness — normal → accent (louder) → soft (quieter) — instead of turning it off.">🎚️ Velocity: OFF</button>
   </div>
   <div class="rowflex" style="margin-top:10px;">
@@ -284,7 +286,9 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
       The 🎲 button under it invents a new tune. Tap a lit square to change its note.<br>
       🎚️ <b>Velocity</b> button: turn it on, then tap lit squares to make them louder (accent) or quieter (soft).<br>
       🎯 <b>Chance</b> button: turn it on, then tap lit squares to set how often they play (100% → 75% → 50% → 25%),
-      so the beat changes a little every loop. The <b>Human</b> slider on each row adds loose, human timing.
+      so the beat changes a little every loop. The <b>Human</b> slider on each row adds loose, human timing.<br>
+      🔁 <b>Repeat</b> button: turn it on, then tap lit squares to make them fire 2x, 3x or 4x inside their slot —
+      instant trap hat rolls. The little ×2/×3/×4 on the square shows the count.
     </div>
   </div>
   <details class="barTools">
@@ -580,7 +584,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   </div>
 </div>
 
-<div class="note" style="text-align:center;">Fruity McLoops v2.7 — reorganized for beginners: 1 make a beat, 2 scratch decks, 3 sounds, 4 mixer &amp; effects, 5 songs &amp; saving. 117 built-in sounds, all made live in the app. 🍊</div>
+<div class="note" style="text-align:center;">Fruity McLoops v2.8 — new: 🔁 Repeat mode (a step can fire 2x/3x/4x inside its slot — trap hats!) and a new demo song, Trap Door. 117 built-in sounds, all made live in the app. 🍊</div>
 
 <input type="file" id="mp3File" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" class="hidden">
 <input type="file" id="projFile" accept=".json,application/json" class="hidden">
@@ -1629,12 +1633,28 @@ const DEMO_SONGS = [
     ["squarearp", "..x...x...x...x.", "..x...x...x...x.", "..x...x...x...x.", "..x...x...x...x."],
     ["rhodes",    "....x.......x...", "................", "....x.......x...", "................"],
     ["agogo",     "................", "..x.............", "................", "..x............."]
+  ]},
+  { id: "trap-door", name: "Trap Door", genre: "Trap", bpm: 140, swing: 0,
+    ratchets: { hat: [[14,3],[30,2],[46,4],[62,3]], clapstack: [[60,2]] },
+    tracks: [
+    ["trapkick", "x.....x...x.....", "x.....x...x.....", "x.....x...x..x..", "x.....x...x....."],
+    ["clapstack","....x.......x...", "....x.......x...", "....x.......x...", "....x.......x..."],
+    ["hat",      "x.x.x.x.x.x.x.x.", "x.x.x.x.x.x.x.x.", "x.x.x.x.x.x.x.x.", "x.x.x.x.x.x.x.x."],
+    ["openhat",  "..............x.", "..............x.", "..............x.", "..............x."],
+    ["fm808",    "x.......x.......", "x.......x.......", "x.......x....x..", "x.......x......."],
+    ["glassarp", "..x...x...x...x.", "..x...x...x...x.", "..x...x...x...x.", "..x...x...x..xx."]
   ]}
 ];
 function demoToState(demo){
   if (!demo) return null;
   const tracks = demo.tracks.filter(row => SOUNDS[row[0]]).map(row =>
     mkTrack(row[0], pattern(row[1], row[2], row[3], row[4])));
+  /* v2.8: demos can carry step ratchets, keyed by sound (sparse pairs) */
+  if (demo.ratchets){
+    tracks.forEach(tr => {
+      if (demo.ratchets[tr.sound]) tr.ratchet = pairsToRatchets(demo.ratchets[tr.sound]);
+    });
+  }
   /* v2.3: demos can carry per-track melody patterns, keyed by sound */
   if (demo.melodies){
     tracks.forEach(tr => {
@@ -1841,7 +1861,7 @@ function mkTrack(sound, steps){
     volume: 0.9, pan: 0, mute: false, solo: false,
     morph: 0, morphTarget: "", tone: defaultTone(), chan: defaultChannel(),
     notes: defaultNotes(), melody: "off", melodySeed: undefined,
-    vel: defaultVelocities(), prob: defaultProbabilities(), humanize: 0 };
+    vel: defaultVelocities(), prob: defaultProbabilities(), ratchet: defaultRatchets(), humanize: 0 };
   if (t.steps.length < MAX_STEPS)
     t.steps = t.steps.concat(new Array(MAX_STEPS - t.steps.length).fill(false));
   return Object.assign(t, defaultTrackPitch());
@@ -1874,6 +1894,7 @@ function serializeProject(state){
         notes: notesToPairs(t.notes),
         vel: velocitiesToPairs(t.vel),
         prob: probabilitiesToPairs(t.prob),
+        ratchet: ratchetsToPairs(t.ratchet),
         humanize: sanitizeHumanize(t.humanize),
         tone: tn
       };
@@ -1905,6 +1926,7 @@ function parseProject(json){
       notes: pairsToNotes(t.notes),
       vel: pairsToVelocities(t.vel),
       prob: pairsToProbabilities(t.prob),
+      ratchet: pairsToRatchets(t.ratchet),
       humanize: sanitizeHumanize(t.humanize),
       tone: sanitizeTone(t.tone)
     }, sanitizeTrackPitch(t)))
@@ -2315,6 +2337,89 @@ function humanizeHit(tr, stepDurSec, rng){
     gainMul: 1 + (rand() * 2 - 1) * 0.25 * amt
   };
 }
+/* ============================================================
+   v2.8 — STEP RATCHET / RETRIGGER.
+   ratchet[128]: how many times a lit step fires inside its own
+   slot (1 default = old behaviour, 2/3/4 = trap-style rolls).
+   Repeat mode cycles 1 -> 2 -> 3 -> 4 -> 1. Sparse-pair storage
+   like vel/prob; bar tools carry it alongside the steps.
+   ratchetOffsets splits the slot evenly: count hits at
+   0, sd/count, 2*sd/count ... so the last hit still lands
+   inside the step and the next step is untouched.
+   ============================================================ */
+const RATCHET_LEVELS = [1, 2, 3, 4];
+function defaultRatchets(){ return new Array(MAX_STEPS).fill(1); }
+function sanitizeRatchets(ratchet){
+  const out = defaultRatchets();
+  if (!Array.isArray(ratchet)) return out;
+  for (let i = 0; i < Math.min(ratchet.length, MAX_STEPS); i++){
+    const v = Math.round(+ratchet[i]);
+    out[i] = RATCHET_LEVELS.indexOf(v) >= 0 ? v : 1;
+  }
+  return out;
+}
+function ratchetAtStep(tr, step){
+  if (!tr || !Array.isArray(tr.ratchet)) return 1;
+  const v = Math.round(+tr.ratchet[step]);
+  return RATCHET_LEVELS.indexOf(v) >= 0 ? v : 1;
+}
+function cycleStepRatchet(tr, step){
+  if (!tr || !Array.isArray(tr.ratchet) ||
+      step == null || step < 0 || step >= MAX_STEPS) return 1;
+  const idx = RATCHET_LEVELS.indexOf(ratchetAtStep(tr, step));
+  const next = RATCHET_LEVELS[(idx + 1) % RATCHET_LEVELS.length];
+  tr.ratchet[step] = next;
+  return next;
+}
+/* hit offsets (seconds) inside one step slot of length sd */
+function ratchetOffsets(count, sd){
+  const n = RATCHET_LEVELS.indexOf(Math.round(+count)) >= 0 ? Math.round(+count) : 1;
+  const step = (typeof sd === "number" && sd > 0) ? sd : 0.125;
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(i * step / n);
+  return out;
+}
+function ratchetsToPairs(ratchet){
+  const out = [];
+  if (!Array.isArray(ratchet)) return out;
+  for (let i = 0; i < Math.min(ratchet.length, MAX_STEPS); i++){
+    const v = Math.round(+ratchet[i]);
+    if (RATCHET_LEVELS.indexOf(v) >= 0 && v !== 1) out.push([i, v]);
+  }
+  return out;
+}
+function pairsToRatchets(pairs){
+  const ratchet = defaultRatchets();
+  if (!Array.isArray(pairs)) return ratchet;
+  pairs.forEach(pr => {
+    if (!Array.isArray(pr) || pr.length < 2) return;
+    const st = Math.round(+pr[0]), v = Math.round(+pr[1]);
+    if (isFinite(st) && st >= 0 && st < MAX_STEPS &&
+        RATCHET_LEVELS.indexOf(v) >= 0) ratchet[st] = v;
+  });
+  return ratchet;
+}
+function copyBarRatchet(ratchet, fromBar, toBar){
+  const out = sanitizeRatchets(ratchet);
+  fromBar = clamp(Math.round(+fromBar) || 0, 0, MAX_BARS - 1);
+  toBar = clamp(Math.round(+toBar) || 0, 0, MAX_BARS - 1);
+  for (let i = 0; i < STEPS_PER_BAR; i++)
+    out[toBar * STEPS_PER_BAR + i] = ratchetAtStep({ ratchet: ratchet }, fromBar * STEPS_PER_BAR + i);
+  return out;
+}
+function clearBarRatchet(ratchet, bar){
+  const out = sanitizeRatchets(ratchet);
+  bar = clamp(Math.round(+bar) || 0, 0, MAX_BARS - 1);
+  for (let i = 0; i < STEPS_PER_BAR; i++) out[bar * STEPS_PER_BAR + i] = 1;
+  return out;
+}
+function fillLoopRatchet(ratchet, bar, bars){
+  let out = sanitizeRatchets(ratchet);
+  bar = clamp(Math.round(+bar) || 0, 0, MAX_BARS - 1);
+  const n = sanitizeLoopBars(bars);
+  for (let b = 0; b < n; b++) if (b !== bar) out = copyBarRatchet(out, bar, b);
+  return out;
+}
 /* Per-track tone shaping defaults: neutral = sound passes unchanged. */
 function defaultTone(){
   return { cutoff: 18000, resonance: 0.7, drive: 0, attack: 1, decay: 1 };
@@ -2642,6 +2747,10 @@ if (typeof module !== "undefined" && module.exports){
     probabilitiesToPairs, pairsToProbabilities,
     copyBarProb, clearBarProb, fillLoopProb,
     sanitizeHumanize, humanizeHit,
+    RATCHET_LEVELS, defaultRatchets, sanitizeRatchets,
+    ratchetAtStep, cycleStepRatchet, ratchetOffsets,
+    ratchetsToPairs, pairsToRatchets,
+    copyBarRatchet, clearBarRatchet, fillLoopRatchet,
     LOOP_BARS_OPTIONS, MAX_BARS, STEPS_PER_BAR, MAX_STEPS, sanitizeLoopBars,
     loopStepsFor, barOfStep, stepInLoop, copyBarSteps, clearBarSteps,
     fillLoopFromBar, defaultChannel, sanitizeChannel, applyChannelToChain,
@@ -3609,6 +3718,7 @@ let prevStep = -1;
    velocity instead of toggling it off. */
 let velMode = false;
 let probMode = false; /* v2.6: chance edit mode */
+let ratchetMode = false; /* v2.8: repeat edit mode */
 function stepDur(){ return 60 / bpm / 4; }
 const LONG_FX = ["riser","downlifter","impact","sweep","vinyl","revcymbal","ufo","siren"];
 function soundOpts(tr, step, sd){
@@ -3656,7 +3766,9 @@ function scheduleStep(s, t){
     const hz = humanizeHit(tr, sd);
     const o = soundOpts(tr, s, sd);
     o.velGain = (o.velGain || 1) * hz.gainMul;
-    playTrackSound(ctx, n.input, Math.max(0, tt + hz.offset), tr, mp3.buffer, o);
+    /* v2.8: ratchet — extra hits evenly inside this step's slot */
+    ratchetOffsets(ratchetAtStep(tr, s), sd).forEach(off =>
+      playTrackSound(ctx, n.input, Math.max(0, tt + hz.offset + off), tr, mp3.buffer, o));
   });
   drawQueue.push({ step: s, time: tt });
 }
@@ -3828,7 +3940,7 @@ function trackRowEl(tr){
     tr.steps.fill(false);
     tr.notes = defaultNotes(); tr.melody = "off";
     tr.melodySeed = undefined; tr.notesEdited = false;
-    tr.vel = defaultVelocities(); tr.prob = defaultProbabilities();
+    tr.vel = defaultVelocities(); tr.prob = defaultProbabilities(); tr.ratchet = defaultRatchets();
     renderTracks(); autosave();
   });
   const bX = document.createElement("button"); bX.textContent = "✕";
@@ -3853,12 +3965,16 @@ function trackRowEl(tr){
       else if (v === 2) c.classList.add("velAccent");
       const pr = probabilityAtStep(tr, i);
       if (pr !== 100){ c.classList.add("prob"); c.classList.add("prob" + pr); c.title = pr + "% chance"; }
+      const rc = ratchetAtStep(tr, i);
+      if (rc !== 1){ c.classList.add("ratchet"); c.title = "repeats " + rc + "x in this step"; }
     }
     /* v2.3: show the scale degree on melodic steps */
     const deg = noteAtStep(tr, i);
     if (tr.steps[i] && deg !== 0){
       c.classList.add("mel");
       c.textContent = (deg > 0 ? "+" : "") + deg;
+    } else if (tr.steps[i] && ratchetAtStep(tr, i) !== 1){
+      c.textContent = "×" + ratchetAtStep(tr, i);
     } else if (tr.steps[i] && probabilityAtStep(tr, i) !== 100){
       c.textContent = String(probabilityAtStep(tr, i));
     }
@@ -3866,6 +3982,12 @@ function trackRowEl(tr){
       /* v2.5: velocity mode — tap a lit step to cycle
          normal -> accent -> soft -> normal; unlit steps still
          turn on at normal velocity. */
+      if (ratchetMode && tr.steps[i]){
+        const nr = cycleStepRatchet(tr, i);
+        status(tr.sound + " step " + (i + 1) + ": repeats " + nr + "x 🔁");
+        renderTracks(); autosave();
+        return;
+      }
       if (probMode && tr.steps[i]){
         const np = cycleStepProbability(tr, i);
         status(tr.sound + " step " + (i + 1) + ": " + np + "% chance 🎯");
@@ -4153,7 +4275,9 @@ async function exportWav(){
       const hz = humanizeHit(tr, sd);
       const o = soundOpts(tr, ps, sd);
       o.velGain = (o.velGain || 1) * hz.gainMul;
-      playTrackSound(off, gains.get(tr.id).input, Math.max(0.01, t + hz.offset), tr, mp3.buffer, o);
+      /* v2.8: ratchet applies to exports too */
+      ratchetOffsets(ratchetAtStep(tr, ps), sd).forEach(ro =>
+        playTrackSound(off, gains.get(tr.id).input, Math.max(0.01, t + hz.offset + ro), tr, mp3.buffer, o));
     });
   }
   try {
@@ -4691,6 +4815,8 @@ function wire(){
   if (velBtn){
     velBtn.addEventListener("click", () => {
       velMode = !velMode;
+      if (velMode && probMode && probBtn) probBtn.click();
+      if (velMode && ratchetMode && ratchetBtn) ratchetBtn.click();
       velBtn.textContent = velMode ? "🎚️ Velocity: ON" : "🎚️ Velocity: OFF";
       velBtn.style.background = velMode ? "var(--orange)" : "";
       velBtn.style.color = velMode ? "#1a0d00" : "";
@@ -4705,12 +4831,28 @@ function wire(){
     probBtn.addEventListener("click", () => {
       probMode = !probMode;
       if (probMode && velMode && velBtn) velBtn.click();
+      if (probMode && ratchetMode && ratchetBtn) ratchetBtn.click();
       probBtn.textContent = probMode ? "🎯 Chance: ON" : "🎯 Chance: OFF";
       probBtn.style.background = probMode ? "var(--orange)" : "";
       probBtn.style.color = probMode ? "#1a0d00" : "";
       status(probMode
         ? "Chance mode ON — tap a lit step to cycle 100% → 75% → 50% → 25%."
         : "Chance mode OFF — taps toggle steps again.");
+    });
+  }
+  /* v2.8: repeat (ratchet) edit mode toggle */
+  const ratchetBtn = $("ratchetModeBtn");
+  if (ratchetBtn){
+    ratchetBtn.addEventListener("click", () => {
+      ratchetMode = !ratchetMode;
+      if (ratchetMode && velMode && velBtn) velBtn.click();
+      if (ratchetMode && probMode && probBtn) probBtn.click();
+      ratchetBtn.textContent = ratchetMode ? "🔁 Repeat: ON" : "🔁 Repeat: OFF";
+      ratchetBtn.style.background = ratchetMode ? "var(--orange)" : "";
+      ratchetBtn.style.color = ratchetMode ? "#1a0d00" : "";
+      status(ratchetMode
+        ? "Repeat mode ON — tap a lit step to cycle 1x → 2x → 3x → 4x (trap hat rolls)."
+        : "Repeat mode OFF — taps toggle steps again.");
     });
   }
   $("bpm").addEventListener("input", () => { bpm = +$("bpm").value; syncFxLabels(); if (ctx) applyFx(); autosave(); });
@@ -4734,18 +4876,18 @@ function wire(){
   $("barTo").value = "1";
   $("copyBarBtn").addEventListener("click", () => {
     const f = +$("barFrom").value, tt = +$("barTo").value;
-    tracks.forEach(tr => { tr.steps = copyBarSteps(tr.steps, f, tt); tr.vel = copyBarVel(tr.vel, f, tt); tr.prob = copyBarProb(tr.prob, f, tt); });
+    tracks.forEach(tr => { tr.steps = copyBarSteps(tr.steps, f, tt); tr.vel = copyBarVel(tr.vel, f, tt); tr.prob = copyBarProb(tr.prob, f, tt); tr.ratchet = copyBarRatchet(tr.ratchet, f, tt); });
     renderTracks(); autosave();
     status("Copied bar " + (f + 1) + " into bar " + (tt + 1) + " on every track.");
   });
   $("fillLoopBtn").addEventListener("click", () => {
-    tracks.forEach(tr => { tr.steps = fillLoopFromBar(tr.steps, 0, loopBars); tr.vel = fillLoopVel(tr.vel, 0, loopBars); tr.prob = fillLoopProb(tr.prob, 0, loopBars); });
+    tracks.forEach(tr => { tr.steps = fillLoopFromBar(tr.steps, 0, loopBars); tr.vel = fillLoopVel(tr.vel, 0, loopBars); tr.prob = fillLoopProb(tr.prob, 0, loopBars); tr.ratchet = fillLoopRatchet(tr.ratchet, 0, loopBars); });
     renderTracks(); autosave();
     status("Filled the " + loopBars + "-bar loop from bar 1 on every track.");
   });
   $("clearBarBtn").addEventListener("click", () => {
     const b = +$("barClearSel").value;
-    tracks.forEach(tr => { tr.steps = clearBarSteps(tr.steps, b); tr.vel = clearBarVel(tr.vel, b); tr.prob = clearBarProb(tr.prob, b); });
+    tracks.forEach(tr => { tr.steps = clearBarSteps(tr.steps, b); tr.vel = clearBarVel(tr.vel, b); tr.prob = clearBarProb(tr.prob, b); tr.ratchet = clearBarRatchet(tr.ratchet, b); });
     renderTracks(); autosave();
     status("Cleared bar " + (b + 1) + " on every track.");
   });
