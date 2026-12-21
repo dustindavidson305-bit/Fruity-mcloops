@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v2.8 in-app version text is 2.8",
-  html.includes("v2.8") && html.includes("Fruity McLoops v2.8") &&
-  html.includes("mix it all • v2.8"));
+check("v2.9 in-app version text is 2.9",
+  html.includes("v2.9") && html.includes("Fruity McLoops v2.9") &&
+  html.includes("mix it all • v2.9"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -763,9 +763,9 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v2.8 PWA cache bumped to v2.8",
+check("v2.9 PWA cache bumped to v2.9",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v2.8"));
+    .includes("fruity-mcloops-v2.9"));
 
 /* ---------- v2.5: step velocity ---------- */
 check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
@@ -957,8 +957,8 @@ check("v2.6 scheduler + WAV export apply chance and humanize",
 check("v2.6 Human slider per track + bar tools carry prob",
   html.includes('"Human"') && html.includes("copyBarProb(tr.prob") &&
   html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
-check("v2.8 version text updated",
-  html.includes("v2.8</div>") && html.includes("Fruity McLoops v2.8"));
+check("v2.9 version text updated",
+  html.includes("v2.9</div>") && html.includes("Fruity McLoops v2.9"));
 
 
 /* ---------- v2.7: beginner layout reorganization ---------- */
@@ -1049,8 +1049,8 @@ check("v2.8 ratchetOffsets splits the slot evenly, stays inside it",
   JSON.stringify(FM.ratchetOffsets(9, 0.12)) === JSON.stringify([0]));
 {
   const demo = FM.DEMO_SONGS.find(d => d.id === "trap-door");
-  check("v2.8 Trap Door demo exists (9 demos now)",
-    !!demo && FM.DEMO_SONGS.length === 9 && demo.genre === "Trap");
+  check("v2.8 Trap Door demo exists (10 demos now)",
+    !!demo && FM.DEMO_SONGS.length === 10 && demo.genre === "Trap");
   const st = FM.demoToState(demo);
   const hat = st.tracks.find(t => t.sound === "hat");
   const clap = st.tracks.find(t => t.sound === "clapstack");
@@ -1066,8 +1066,8 @@ check("v2.8 repeat UI exists (mode button, CSS, click wiring)",
   html.includes('id="ratchetModeBtn"') && html.includes("Repeat: OFF") &&
   html.includes(".cell.on.ratchet") && html.includes("cycleStepRatchet(tr, i)") &&
   html.includes("🔁 Repeat mode"));
-check("v2.8 scheduler + WAV export apply ratchet offsets",
-  (html.match(/ratchetOffsets\(ratchetAtStep\(tr, /g) || []).length >= 2);
+check("v2.9 scheduler + WAV export apply ratchet hits (offsets + ramp gains)",
+  (html.match(/ratchetHits\(ratchetAtStep\(tr, /g) || []).length >= 2);
 check("v2.8 bar tools + row clear carry ratchet",
   html.includes("copyBarRatchet(tr.ratchet") &&
   html.includes("fillLoopRatchet(tr.ratchet") && html.includes("clearBarRatchet(tr.ratchet") &&
@@ -1075,6 +1075,142 @@ check("v2.8 bar tools + row clear carry ratchet",
 check("v2.8 edit modes are mutually exclusive",
   html.includes("if (ratchetMode && velMode") && html.includes("if (probMode && ratchetMode") &&
   html.includes("if (velMode && ratchetMode"));
+
+/* ---------- v2.9: ratchet ramp + morph pairs + Roll Call demo ---------- */
+check("v2.9 ramp levels are flat/up/down",
+  JSON.stringify(FM.RAMP_LEVELS) === JSON.stringify([0, 1, -1]) &&
+  FM.defaultRamps().length === 128 && FM.defaultRamps().every(v => v === 0));
+check("v2.9 sanitizeRamps clamps junk + pads",
+  FM.sanitizeRamps([1, -1, 7, "x"]).length === 128 &&
+  FM.sanitizeRamps([1, -1, 7, "x"])[0] === 1 &&
+  FM.sanitizeRamps([1, -1, 7, "x"])[1] === -1 &&
+  FM.sanitizeRamps([1, -1, 7, "x"])[2] === 0 &&
+  FM.sanitizeRamps(null).every(v => v === 0));
+{
+  const tr = FM.mkTrack("hat");
+  check("v2.9 mkTrack carries flat ramp everywhere",
+    tr.ramp.length === 128 && tr.ramp.every(v => v === 0));
+  check("v2.9 cycleStepRamp walks flat->up->down->flat",
+    FM.cycleStepRamp(tr, 0) === 1 && FM.cycleStepRamp(tr, 0) === -1 &&
+    FM.cycleStepRamp(tr, 0) === 0);
+  check("v2.9 cycleStepRamp ignores out-of-range",
+    FM.cycleStepRamp(tr, -1) === 0 && FM.cycleStepRamp(tr, 999) === 0 &&
+    FM.rampAtStep(null, 0) === 0 && FM.rampAtStep({}, 0) === 0);
+  FM.cycleStepRamp(tr, 14); /* up */
+  FM.cycleStepRamp(tr, 30); FM.cycleStepRamp(tr, 30); /* down */
+  check("v2.9 ramps sparse pairs round-trip, only non-flat stored",
+    JSON.stringify(FM.rampsToPairs(tr.ramp)) === JSON.stringify([[14, 1], [30, -1]]) &&
+    JSON.stringify(FM.pairsToRamps(FM.rampsToPairs(tr.ramp))) === JSON.stringify(tr.ramp));
+  const base = FM.defaultRamps(); base[0] = 1; base[4] = -1;
+  check("v2.9 copyBarRamp / clearBarRamp / fillLoopRamp",
+    FM.copyBarRamp(base, 0, 3)[48] === 1 && FM.copyBarRamp(base, 0, 3)[52] === -1 &&
+    base[48] === 0 &&
+    FM.clearBarRamp(FM.copyBarRamp(base, 0, 3), 3)[48] === 0 &&
+    FM.fillLoopRamp(base, 0, 2)[16] === 1 && FM.fillLoopRamp(base, 0, 2)[32] === 0);
+  const st = { bpm: 142, swing: 0, loopBars: 4, fx: Object.assign({}, FM.DEFAULT_FX), tracks: [tr] };
+  const back = FM.parseProject(FM.serializeProject(st)).tracks[0];
+  check("v2.9 ramp survives project round-trip",
+    back.ramp[14] === 1 && back.ramp[30] === -1 && back.ramp[0] === 0);
+  const old = FM.parseProject(JSON.stringify({ app: "FruityMcLoops", version: 4, bpm: 120, swing: 0,
+    loopBars: 4, fx: FM.DEFAULT_FX,
+    tracks: [{ sound: "kick", steps: "x".padEnd(128, ".") }] })).tracks[0];
+  check("v2.9 old project defaults flat ramp", old.ramp.every(v => v === 0));
+}
+check("v2.9 ramp gains: flat is all 1, single hit is 1",
+  JSON.stringify(FM.ratchetRampGains(4, 0)) === JSON.stringify([1, 1, 1, 1]) &&
+  JSON.stringify(FM.ratchetRampGains(1, 1)) === JSON.stringify([1]) &&
+  JSON.stringify(FM.ratchetRampGains(9, 1)) === JSON.stringify([1]));
+{
+  const up = FM.ratchetRampGains(4, 1), down = FM.ratchetRampGains(4, -1);
+  check("v2.9 ramp gains swell 0.45->1.15 and fade in reverse",
+    Math.abs(up[0] - 0.45) < 1e-9 && Math.abs(up[3] - 1.15) < 1e-9 &&
+    up[0] < up[1] && up[1] < up[2] && up[2] < up[3] &&
+    Math.abs(down[0] - 1.15) < 1e-9 && Math.abs(down[3] - 0.45) < 1e-9 &&
+    down[0] > down[1] && down[1] > down[2] && down[2] > down[3] &&
+    JSON.stringify(FM.ratchetRampGains(2, 1)) === JSON.stringify([0.45, 1.15]));
+  const hits = FM.ratchetHits(4, 0.12, 1);
+  check("v2.9 ratchetHits pairs offsets with ramp gains",
+    hits.length === 4 && hits[0].offset === 0 &&
+    Math.abs(hits[3].offset - 0.09) < 1e-9 &&
+    Math.abs(hits[0].gain - 0.45) < 1e-9 && Math.abs(hits[3].gain - 1.15) < 1e-9 &&
+    FM.ratchetHits(1, 0.12, -1).length === 1 && FM.ratchetHits(1, 0.12, -1)[0].gain === 1);
+}
+check("v2.9 ramp UI exists (mode button, CSS, click wiring)",
+  html.includes('id="rampModeBtn"') && html.includes("Ramp: OFF") &&
+  html.includes(".cell.on.rampUp") && html.includes(".cell.on.rampDown") &&
+  html.includes("cycleStepRamp(tr, i)") && html.includes("📈 Ramp mode"));
+check("v2.9 bar tools + row clear carry ramp",
+  html.includes("copyBarRamp(tr.ramp") && html.includes("fillLoopRamp(tr.ramp") &&
+  html.includes("clearBarRamp(tr.ramp") && html.includes("tr.ramp = defaultRamps()"));
+check("v2.9 ramp mode is mutually exclusive with the other edit modes",
+  html.includes("if (rampMode && velMode") && html.includes("if (rampMode && probMode") &&
+  html.includes("if (rampMode && ratchetMode") && html.includes("if (velMode && rampMode") &&
+  html.includes("if (probMode && rampMode") && html.includes("if (ratchetMode && rampMode"));
+
+/* morph pairs */
+check("v2.9 four curated morph pairs with plain labels",
+  FM.MORPH_PAIRS.length === 4 &&
+  FM.MORPH_PAIRS.every(p => p.id && p.label.includes("→") && p.fromLabel && p.toLabel) &&
+  FM.morphPairById("techno-dubstep").label === "Techno → Dubstep" &&
+  FM.morphPairById("nope") === null);
+check("v2.9 every morph pair maps every base track to a real, different sound",
+  FM.MORPH_PAIRS.every(pair => {
+    const st = FM.morphPairToState(pair.id, 0);
+    return st && st.tracks.length > 0 && st.tracks.every(tr =>
+      pair.map[tr.sound] && FM.SOUNDS[pair.map[tr.sound]] &&
+      pair.map[tr.sound] !== tr.sound && tr.morphTarget === pair.map[tr.sound]);
+  }));
+check("v2.9 morph amount 0 = first genre, 100 = second (sounds + tempo + swing)",
+  FM.MORPH_PAIRS.every(pair => {
+    const a = FM.morphPairToState(pair.id, 0), b = FM.morphPairToState(pair.id, 100);
+    return a.bpm === pair.bpmFrom && a.swing === pair.swingFrom &&
+      a.tracks.every(tr => tr.morph === 0) &&
+      b.bpm === pair.bpmTo && b.swing === pair.swingTo &&
+      b.tracks.every(tr => tr.morph === 100);
+  }));
+{
+  const mid = FM.morphPairToState("techno-dubstep", 50);
+  check("v2.9 morph midpoint blends halfway and glides tempo",
+    mid.bpm === 136 && mid.swing === 5 &&
+    mid.tracks.every(tr => tr.morph === 50) && mid.pairId === "techno-dubstep");
+  check("v2.9 morph amount is sanitized, unknown pair is null",
+    FM.sanitizeMorphAmount(-5) === 0 && FM.sanitizeMorphAmount(250) === 100 &&
+    FM.sanitizeMorphAmount("x") === 0 && FM.morphPairToState("nope", 50) === null &&
+    FM.setMorphPairAmount([], null, 50) === null);
+  const st = FM.morphPairToState("house-trap", 0);
+  const tempo = FM.setMorphPairAmount(st.tracks, FM.morphPairById("house-trap"), 100);
+  check("v2.9 setMorphPairAmount re-blends live tracks in place",
+    tempo.bpm === 140 && tempo.swing === 0 &&
+    st.tracks.every(tr => tr.morph === 100 && tr.morphTarget));
+  const back = FM.parseProject(FM.serializeProject(
+    FM.morphPairToState("boombap-jungle", 75)));
+  check("v2.9 morphed state survives project round-trip",
+    back.bpm === 153 && back.tracks.every(tr => tr.morph === 75 && tr.morphTarget));
+}
+check("v2.9 morph pair UI exists (select, load button, slider, wiring)",
+  html.includes('id="morphPairSel"') && html.includes('id="morphPairLoadBtn"') &&
+  html.includes('id="morphPairSlider"') && html.includes("morphPairToState(mpSel.value, 0)") &&
+  html.includes("setMorphPairAmount(tracks, pair, +mpSlider.value)") &&
+  html.includes("🧬 Morph Pair"));
+
+/* Roll Call demo */
+{
+  const demo = FM.DEMO_SONGS.find(d => d.id === "roll-call");
+  check("v2.9 Roll Call demo exists (10 demos now)",
+    !!demo && FM.DEMO_SONGS.length === 10 && demo.genre === "Trap" && demo.bpm === 142);
+  const st = FM.demoToState(demo);
+  const hat = st.tracks.find(t => t.sound === "hat");
+  const shaker = st.tracks.find(t => t.sound === "shaker");
+  check("v2.9 Roll Call ramps land on lit repeating steps",
+    hat.ratchet[14] === 4 && hat.ramp[14] === 1 && hat.steps[14] &&
+    hat.ratchet[30] === 3 && hat.ramp[30] === -1 && hat.steps[30] &&
+    shaker.ratchet[15] === 3 && shaker.ramp[15] === -1 && shaker.steps[15] &&
+    st.tracks.every(t => t.ramp.every((v, i) => v === 0 || (t.steps[i] && t.ratchet[i] > 1))));
+  check("v2.9 every demo still builds a valid state with ramp arrays",
+    FM.DEMO_SONGS.every(d => { const s2 = FM.demoToState(d);
+      return s2 && s2.tracks.length > 0 &&
+        s2.tracks.every(t => t.ramp.length === 128 && t.ratchet.length === 128); }));
+}
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

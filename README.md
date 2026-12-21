@@ -114,6 +114,15 @@ v2.1's FX wiring expected but never rendered.
   cell, saved in projects, carried by the bar tools, and heard in
   both live playback and WAV export. Ships with a ninth demo song,
   "Trap Door", built around ratcheted hats.
+- **Ratchet ramp + morph pairs (v2.9)** — 📈 Ramp mode shapes a
+  repeat roll: flat, swell up (↗ crescendo) or fade down (↘),
+  per step, saved in projects, carried by the bar tools, heard
+  live and in WAV export. 🧬 Morph Pairs are four curated genre
+  pairs (Techno → Dubstep, House → Trap, Boom Bap → Jungle,
+  Ambient → Synthwave): load one and a single slider blends every
+  track into its paired sound while tempo and swing glide along.
+  Ships with a tenth demo song, "Roll Call", built around ramped
+  hat rolls.
 
 ## Get it
 
@@ -143,7 +152,7 @@ works fully offline.
 ## Tests
 
 ```sh
-node tests/smoke.js   # 544 checks: synth registry (105 sounds, all categorized),
+node tests/smoke.js   # 758 checks: synth registry (117 sounds, all categorized),
                       # demo songs, custom-import surface, grid + loop model,
                       # channel strips, WAV encoder…
 ```

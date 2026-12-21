@@ -5,15 +5,16 @@ off here, and add at least one new idea each week.
 
 ## To do
 
-- [ ] Preset morph pairs — curated preset pairs designed to morph into each
-  other (e.g. House → Dubstep) with one morph slider move.
 - [ ] Beat-matched transitions — deck-to-deck transitions that auto-match BPM
   and phase (builds on the existing `syncRate` helper).
-- [ ] More demo songs — keep growing the Downloads page (9 in v2.8).
+- [ ] More demo songs — keep growing the Downloads page (10 in v2.9).
 - [ ] More sounds / instruments — keep growing the synthesized library
   (117 sounds in v2.5, zero samples).
-- [ ] Ratchet ramp — ratchet hits get louder/quieter across the roll
-  (crescendo hat rolls), set per step in Repeat mode.
+- [ ] Morph pair pattern blend — morph pairs also crossfade the step
+  patterns themselves (target-genre hits fade in via step chance as
+  the slider moves), not just the sounds and tempo.
+- [ ] Groove templates — one-tap swing/humanize presets (MPC swing,
+  loose funk, straight techno) applied to the whole grid.
 
 ## Shipped
 
@@ -53,6 +54,15 @@ off here, and add at least one new idea each week.
   EQ → bass/middle/treble, etc.), hint text under non-obvious
   controls, version-history note wall replaced with a short how-to,
   jump nav opens its panel. No features removed. PWA cache bump.
+- [x] v2.9 — ratchet ramp (📈 Ramp mode cycles a repeating step
+  flat → swell up ↗ → fade down ↘; gains interpolate 0.45x–1.15x
+  across the roll, saved in projects, bar tools carry it, live
+  playback + WAV export), preset morph pairs (🧬 four curated
+  genre pairs — Techno → Dubstep, House → Trap, Boom Bap →
+  Jungle, Ambient → Synthwave; one slider blends every track into
+  its paired sound while BPM/swing glide), new "Roll Call" demo
+  song showcasing ramped hat rolls (10 demos), edit modes
+  (Velocity/Chance/Repeat/Ramp) mutually exclusive, PWA cache bump.
 - [x] v2.8 — step ratchet / retrigger (🔁 Repeat mode cycles a lit
   step 1x→2x→3x→4x inside its slot, ×N shown on the cell, saved in
   projects, bar tools carry it, live playback + WAV export), new
