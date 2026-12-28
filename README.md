@@ -123,6 +123,13 @@ v2.1's FX wiring expected but never rendered.
   track into its paired sound while tempo and swing glide along.
   Ships with a tenth demo song, "Roll Call", built around ramped
   hat rolls.
+- **Groove templates + more sounds (v3.0)** — 🕺 six one-tap groove
+  templates (Straight Techno, MPC Swing, Loose Funk, Boom Bap
+  Bounce, Garage Shuffle, Drunk Drums) that set swing and every
+  track's Human slider together, **6 new sounds (123 total)** —
+  funk kick, ghost snare, slap bass, wah keys, horn stab, vinyl
+  pop — and an eleventh demo song, "Groove Theory" (funk), built
+  from the new sounds.
 
 ## Get it
 
@@ -152,7 +159,7 @@ works fully offline.
 ## Tests
 
 ```sh
-node tests/smoke.js   # 758 checks: synth registry (117 sounds, all categorized),
+node tests/smoke.js   # 786 checks: synth registry (123 sounds, all categorized),
                       # demo songs, custom-import surface, grid + loop model,
                       # channel strips, WAV encoder…
 ```

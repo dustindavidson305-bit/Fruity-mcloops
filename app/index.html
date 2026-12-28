@@ -243,7 +243,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 </div>
 
 <h1>🍊 <span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-<div class="tagline">Make beats • scratch songs • mix it all • v2.9</div>
+<div class="tagline">Make beats • scratch songs • mix it all • v3.0</div>
 <nav id="jumpNav">
   <a href="#seqPanel">1 🥁 Make a Beat</a><a href="#deckPanel">2 🎧 Scratch Decks</a>
   <a href="#libPanel">3 🎹 Sounds</a><a href="#mySoundsPanel">🎧 My Sounds</a>
@@ -295,7 +295,8 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
       📈 <b>Ramp</b> button: turn it on, then tap a repeating square to make its roll swell louder (×4↗),
       fade quieter (×4↘), or stay flat — crescendo hat rolls.<br>
       🧬 <b>Morph Pairs</b> (under the grid): load a pair like Techno → Dubstep, then slide one slider
-      and every sound blends into its counterpart while the tempo glides with it.
+      and every sound blends into its counterpart while the tempo glides with it.<br>
+      🕺 <b>Groove Templates</b> (under the grid): one tap sets swing + human timing for the whole beat — try Loose Funk or MPC Swing.
     </div>
   </div>
   <details class="barTools">
@@ -342,6 +343,13 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
     <span id="morphPairVal" class="val">0%</span>
   </div>
   <div class="note" style="margin-top:4px;">Load a pair, press PLAY, then drag the slider: every track blends into its paired sound and the tempo/swing glide along. At 0% it's the first genre, at 100% the second — park it in the middle for a hybrid.</div>
+  <div class="rowflex" style="margin-top:10px;">
+    <label class="lbl" style="margin:0;">🕺 Groove Template — one-tap feel for the whole beat
+      <select id="grooveSel"></select></label>
+    <button id="grooveApplyBtn" class="small">🕺 APPLY GROOVE</button>
+    <span id="grooveDesc" class="note"></span>
+  </div>
+  <div class="note" style="margin-top:4px;">Sets the Swing slider and every track's Human slider in one tap — MPC swing, loose funk, boom bap bounce, garage shuffle, or dead-straight techno. Tweak any slider after; your grid and sounds don't change.</div>
 </div>
 
 <div class="sectionHead">2 · 🎧 Scratch Decks — play &amp; scratch your own songs</div>
@@ -375,7 +383,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 
 <!-- ================= SOUND LIBRARY ================= -->
 <div class="panel" id="libPanel" data-fold="closed">
-  <h2>🎹 Built-in Sounds (117 instruments &amp; drums)</h2>
+  <h2>🎹 Built-in Sounds (123 instruments &amp; drums)</h2>
   <div class="rowflex">
     <label class="lbl" style="margin:0;">Show sounds of type
       <select id="libCatFilter"></select>
@@ -601,7 +609,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   </div>
 </div>
 
-<div class="note" style="text-align:center;">Fruity McLoops v2.9 — new: 📈 Ramp mode (repeat rolls that swell up or fade down), 🧬 Morph Pairs (slide one beat into another genre — sounds + tempo), and a new demo song, Roll Call. 117 built-in sounds, all made live in the app. 🍊</div>
+<div class="note" style="text-align:center;">Fruity McLoops v3.0 — new: 🕺 Groove Templates (one tap for MPC swing, loose funk, straight techno and more), 6 new sounds (123 total), and a new funk demo song, Groove Theory. All sounds made live in the app. 🍊</div>
 
 <input type="file" id="mp3File" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" class="hidden">
 <input type="file" id="projFile" accept=".json,application/json" class="hidden">
@@ -1531,6 +1539,46 @@ const NEW_SOUNDS_V23 = {
   }}
 };
 Object.assign(SOUNDS, NEW_SOUNDS_V23);
+
+/* ============================================================
+   v3.0 EXPANSION — 6 more synthesized sounds (zero samples),
+   picked to sit inside the new Groove Theory funk demo.
+   ============================================================ */
+const NEW_SOUNDS_V30 = {
+  funkkick: { label: "Funk Kick", cat: "Drums", play(ctx, out, t){
+    _tone(ctx, out, t, { f0: 132, f1: 44, ft: 0.08, dur: 0.28, peak: 0.95 });
+    _noise(ctx, out, t, { type: "bandpass", freq: 1800, q: 1.2, dur: 0.025, peak: 0.28 });
+  }},
+  ghostsnare: { label: "Ghost Snare", cat: "Drums", play(ctx, out, t){
+    _noise(ctx, out, t, { freq: 3200, q: 0.8, dur: 0.06, peak: 0.28 });
+    _tone(ctx, out, t, { type: "triangle", f0: 210, f1: 150, ft: 0.04, dur: 0.05, peak: 0.2 });
+  }},
+  slapbass: { label: "Slap Bass", cat: "Bass", play(ctx, out, t, o){
+    const dur = (o && o.dur) || 0.32, f = (o && o.freq) || 82.4;
+    _tone(ctx, out, t, { type: "triangle", f0: f, dur: dur, peak: 0.75 });
+    _tone(ctx, out, t, { type: "square", f0: f * 3.01, dur: 0.07, peak: 0.22, lp: 2600 });
+    _noise(ctx, out, t, { type: "highpass", freq: 4200, dur: 0.02, peak: 0.18 });
+  }},
+  wahkeys: { label: "Wah Keys", cat: "Keys", play(ctx, out, t, o){
+    const f = (o && o.freq) || 330, dur = (o && o.dur) || 0.42;
+    const osc = ctx.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = f;
+    const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.Q.value = 6;
+    flt.frequency.setValueAtTime(420, t);
+    flt.frequency.exponentialRampToValueAtTime(2400, t + dur * 0.45);
+    flt.frequency.exponentialRampToValueAtTime(520, t + dur);
+    const g = envGain(ctx, t, 0.42, dur, out);
+    osc.connect(flt); flt.connect(g); osc.start(t); osc.stop(t + dur + 0.05);
+  }},
+  hornstab: { label: "Horn Stab", cat: "Synths", play(ctx, out, t, o){
+    const f = (o && o.freq) || 392;
+    _chord(ctx, out, t, { freqs: [f, f * 1.25, f * 1.5], type: "sawtooth", dur: 0.24, peak: 0.3, a: 0.015, lp: 3400, detune: 6 });
+  }},
+  vinylpop: { label: "Vinyl Pop", cat: "FX", play(ctx, out, t){
+    _noise(ctx, out, t, { type: "bandpass", freq: 1400, q: 2.5, dur: 0.035, peak: 0.4 });
+    _tone(ctx, out, t, { f0: 180, f1: 70, ft: 0.03, dur: 0.06, peak: 0.25 });
+  }}
+};
+Object.assign(SOUNDS, NEW_SOUNDS_V30);
 const SOUND_CATEGORIES = ["Drums", "Bass", "Synths", "Pads", "Keys", "FX", "Custom"];
 function soundCategory(name){
   if (typeof name === "string" && name.indexOf("custom:") === 0) return "Custom";
@@ -1673,6 +1721,17 @@ const DEMO_SONGS = [
     ["openhat",  "..............x.", "..............x.", "..............x.", "..............x."],
     ["fm808",    "x.......x.......", "x.......x.......", "x.......x....x..", "x.......x......."],
     ["glassarp", "..x...x...x...x.", "..x...x...x...x.", "..x...x...x...x.", "..x...x...x..xx."]
+  ]},
+  { id: "groove-theory", name: "Groove Theory", genre: "Funk", bpm: 104, swing: 14,
+    melodies: { slapbass: "walk", wahkeys: "arp" }, tracks: [
+    ["funkkick",   "x.....x...x.....", "x.....x...x.....", "x.....x...x.....", "x.....x...x...x."],
+    ["snare2",     "....x.......x...", "....x.......x...", "....x.......x...", "....x.......xxxx"],
+    ["ghostsnare", "..x.......x...x.", "..x.......x.....", "..x.......x...x.", "..x.......x....."],
+    ["hat",        "x.xxx.xxx.xxx.xx", "x.xxx.xxx.xxx.xx", "x.xxx.xxx.xxx.xx", "x.xxx.xxx.xxx.xx"],
+    ["slapbass",   "x..x....x..x....", "x..x....x..x....", "x..x....x..x....", "x..x....x......."],
+    ["wahkeys",    "..x.......x.....", "................", "..x.......x.....", "..x............."],
+    ["hornstab",   "................", "..............x.", "................", "x.......x......."],
+    ["vinylpop",   "x...............", "................", "................", "................"]
   ]}
 ];
 function demoToState(demo){
@@ -1963,6 +2022,43 @@ function morphPairToState(id, amount){
   return { bpm: tempo.bpm, swing: tempo.swing, loopBars: 4,
     fx: Object.assign({}, DEFAULT_FX), tracks: tracks,
     pairId: pair.id, morphAmount: sanitizeMorphAmount(amount) };
+}
+
+/* ============================================================
+   v3.0 — GROOVE TEMPLATES.
+   One-tap feel for the whole grid: each template sets the
+   global swing (0-50, delays every second step) and every
+   track's humanize amount (0-100, micro-timing + loudness
+   jitter) together, so a beat can go from dead-straight
+   techno to loose funk without touching a dozen sliders.
+   Pure logic: mutates track.humanize in place and returns
+   the swing to apply, or null for an unknown template.
+   ============================================================ */
+const GROOVE_TEMPLATES = [
+  { id: "straight-techno", label: "Straight Techno", swing: 0, humanize: 0,
+    desc: "Dead on the grid. No swing, no human wobble — machine tight." },
+  { id: "mpc-swing", label: "MPC Swing", swing: 24, humanize: 10,
+    desc: "Classic MPC-style swing with a touch of human timing." },
+  { id: "loose-funk", label: "Loose Funk", swing: 14, humanize: 38,
+    desc: "Lazy pocket: medium swing, lots of loose human timing." },
+  { id: "boom-bap-bounce", label: "Boom Bap Bounce", swing: 18, humanize: 20,
+    desc: "Head-nod bounce for sampled-feeling hip-hop drums." },
+  { id: "garage-shuffle", label: "Garage Shuffle", swing: 12, humanize: 6,
+    desc: "Light shuffle, mostly tight — UK garage skip." },
+  { id: "drunk-drums", label: "Drunk Drums", swing: 32, humanize: 55,
+    desc: "Way behind the beat and wobbling. Handle with care." }
+];
+function grooveTemplateById(id){
+  for (let i = 0; i < GROOVE_TEMPLATES.length; i++)
+    if (GROOVE_TEMPLATES[i].id === id) return GROOVE_TEMPLATES[i];
+  return null;
+}
+function applyGrooveTemplate(tracks, id){
+  const tpl = grooveTemplateById(id);
+  if (!tpl || !Array.isArray(tracks)) return null;
+  tracks.forEach(tr => { if (tr) tr.humanize = sanitizeHumanize(tpl.humanize); });
+  return { template: tpl, swing: clamp(tpl.swing, 0, 50),
+           humanize: sanitizeHumanize(tpl.humanize) };
 }
 
 /* ============================================================
@@ -2970,6 +3066,7 @@ if (typeof module !== "undefined" && module.exports){
     rampsToPairs, pairsToRamps,
     copyBarRamp, clearBarRamp, fillLoopRamp,
     MORPH_PAIRS, morphPairById, sanitizeMorphAmount,
+    GROOVE_TEMPLATES, grooveTemplateById, applyGrooveTemplate, NEW_SOUNDS_V30,
     morphPairTempo, setMorphPairAmount, morphPairToState,
     LOOP_BARS_OPTIONS, MAX_BARS, STEPS_PER_BAR, MAX_STEPS, sanitizeLoopBars,
     loopStepsFor, barOfStep, stepInLoop, copyBarSteps, clearBarSteps,
@@ -5216,6 +5313,29 @@ function wire(){
       autosave();
     });
     mpSlider.addEventListener("change", () => { renderMixer(); refreshTrackLab(); });
+  }
+  /* v3.0: groove templates — one tap sets swing + every Human slider */
+  const grooveSel = $("grooveSel");
+  if (grooveSel){
+    GROOVE_TEMPLATES.forEach(tpl => {
+      const o = document.createElement("option");
+      o.value = tpl.id; o.textContent = "🕺 " + tpl.label;
+      grooveSel.appendChild(o);
+    });
+    const grooveDesc = () => {
+      const tpl = grooveTemplateById(grooveSel.value) || GROOVE_TEMPLATES[0];
+      $("grooveDesc").textContent = tpl.desc + " (swing " + tpl.swing + "%, human " + tpl.humanize + ")";
+    };
+    grooveSel.addEventListener("change", grooveDesc);
+    grooveDesc();
+    $("grooveApplyBtn").addEventListener("click", () => {
+      const applied = applyGrooveTemplate(tracks, grooveSel.value);
+      if (!applied){ status("⚠ That groove template could not apply."); return; }
+      swing = applied.swing;
+      $("swing").value = swing; syncFxLabels();
+      renderTracks(); autosave();
+      status("Groove applied: " + applied.template.label + " — swing " + applied.swing + "%, human " + applied.humanize + " on every track. 🕺");
+    });
   }
   $("randomBtn").addEventListener("click", () => {
     tracks.forEach(tr => {

@@ -7,16 +7,23 @@ off here, and add at least one new idea each week.
 
 - [ ] Beat-matched transitions — deck-to-deck transitions that auto-match BPM
   and phase (builds on the existing `syncRate` helper).
-- [ ] More demo songs — keep growing the Downloads page (10 in v2.9).
+- [ ] More demo songs — keep growing the Downloads page (11 in v3.0).
 - [ ] More sounds / instruments — keep growing the synthesized library
-  (117 sounds in v2.5, zero samples).
+  (123 sounds in v3.0, zero samples).
 - [ ] Morph pair pattern blend — morph pairs also crossfade the step
   patterns themselves (target-genre hits fade in via step chance as
   the slider moves), not just the sounds and tempo.
-- [ ] Groove templates — one-tap swing/humanize presets (MPC swing,
-  loose funk, straight techno) applied to the whole grid.
+- [ ] Groove amount slider — blend a groove template in partially
+  (e.g. 50% Loose Funk) instead of all-or-nothing.
 
 ## Shipped
+
+- [x] v3.0 — groove templates (🕺 six one-tap swing+humanize presets:
+  Straight Techno, MPC Swing, Loose Funk, Boom Bap Bounce, Garage
+  Shuffle, Drunk Drums; sets global swing + every track's Human
+  slider, survives save/load), 6 new sounds (funk kick, ghost snare,
+  slap bass, wah keys, horn stab, vinyl pop — 123 total), new
+  "Groove Theory" funk demo song (11 demos), PWA cache bump.
 
 - [x] v2.1 — pitch & scale per track, morph & tone, stem decks, DJ
   workstation, sampling.

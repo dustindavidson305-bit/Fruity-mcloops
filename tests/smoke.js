@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v2.9 in-app version text is 2.9",
-  html.includes("v2.9") && html.includes("Fruity McLoops v2.9") &&
-  html.includes("mix it all • v2.9"));
+check("v3.0 in-app version text is 3.0",
+  html.includes("v3.0") && html.includes("Fruity McLoops v3.0") &&
+  html.includes("mix it all • v3.0"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -957,8 +957,8 @@ check("v2.6 scheduler + WAV export apply chance and humanize",
 check("v2.6 Human slider per track + bar tools carry prob",
   html.includes('"Human"') && html.includes("copyBarProb(tr.prob") &&
   html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
-check("v2.9 version text updated",
-  html.includes("v2.9</div>") && html.includes("Fruity McLoops v2.9"));
+check("v3.0 version text updated",
+  html.includes("v3.0</div>") && html.includes("Fruity McLoops v3.0"));
 
 
 /* ---------- v2.7: beginner layout reorganization ---------- */
@@ -1049,8 +1049,8 @@ check("v2.8 ratchetOffsets splits the slot evenly, stays inside it",
   JSON.stringify(FM.ratchetOffsets(9, 0.12)) === JSON.stringify([0]));
 {
   const demo = FM.DEMO_SONGS.find(d => d.id === "trap-door");
-  check("v2.8 Trap Door demo exists (10 demos now)",
-    !!demo && FM.DEMO_SONGS.length === 10 && demo.genre === "Trap");
+  check("v2.8 Trap Door demo exists (11 demos now)",
+    !!demo && FM.DEMO_SONGS.length === 11 && demo.genre === "Trap");
   const st = FM.demoToState(demo);
   const hat = st.tracks.find(t => t.sound === "hat");
   const clap = st.tracks.find(t => t.sound === "clapstack");
@@ -1196,8 +1196,8 @@ check("v2.9 morph pair UI exists (select, load button, slider, wiring)",
 /* Roll Call demo */
 {
   const demo = FM.DEMO_SONGS.find(d => d.id === "roll-call");
-  check("v2.9 Roll Call demo exists (10 demos now)",
-    !!demo && FM.DEMO_SONGS.length === 10 && demo.genre === "Trap" && demo.bpm === 142);
+  check("v2.9 Roll Call demo exists (11 demos now)",
+    !!demo && FM.DEMO_SONGS.length === 11 && demo.genre === "Trap" && demo.bpm === 142);
   const st = FM.demoToState(demo);
   const hat = st.tracks.find(t => t.sound === "hat");
   const shaker = st.tracks.find(t => t.sound === "shaker");
@@ -1211,6 +1211,68 @@ check("v2.9 morph pair UI exists (select, load button, slider, wiring)",
       return s2 && s2.tracks.length > 0 &&
         s2.tracks.every(t => t.ramp.length === 128 && t.ratchet.length === 128); }));
 }
+
+/* ---------- v3.0: groove templates + 6 new sounds + Groove Theory ---------- */
+check("v3.0 six groove templates with plain labels + sane ranges",
+  FM.GROOVE_TEMPLATES.length === 6 &&
+  FM.GROOVE_TEMPLATES.every(g => g.id && g.label && g.desc &&
+    g.swing >= 0 && g.swing <= 50 && g.humanize >= 0 && g.humanize <= 100) &&
+  new Set(FM.GROOVE_TEMPLATES.map(g => g.id)).size === 6 &&
+  FM.grooveTemplateById("mpc-swing").label === "MPC Swing" &&
+  FM.grooveTemplateById("nope") === null);
+{
+  const trs = FM.defaultTracks();
+  trs.forEach(t => { t.humanize = 77; });
+  const applied = FM.applyGrooveTemplate(trs, "loose-funk");
+  check("v3.0 applyGrooveTemplate sets swing + every track humanize",
+    applied.swing === 14 && applied.humanize === 38 &&
+    applied.template.id === "loose-funk" &&
+    trs.every(t => t.humanize === 38));
+  const straight = FM.applyGrooveTemplate(trs, "straight-techno");
+  check("v3.0 straight-techno resets swing + humanize to zero",
+    straight.swing === 0 && straight.humanize === 0 &&
+    trs.every(t => t.humanize === 0));
+  check("v3.0 unknown groove / bad tracks return null, tracks untouched",
+    FM.applyGrooveTemplate(trs, "nope") === null &&
+    FM.applyGrooveTemplate(null, "mpc-swing") === null &&
+    trs.every(t => t.humanize === 0));
+  const st = { bpm: 104, swing: applied.swing, loopBars: 4,
+    fx: Object.assign({}, FM.DEFAULT_FX), tracks: trs };
+  FM.applyGrooveTemplate(trs, "boom-bap-bounce");
+  st.swing = 18;
+  const back = FM.parseProject(FM.serializeProject(st));
+  check("v3.0 groove survives project round-trip (swing + humanize)",
+    back.swing === 18 && back.tracks.every(t => t.humanize === 20));
+}
+check("v3.0 groove UI exists (select, apply button, wiring)",
+  html.includes('id="grooveSel"') && html.includes('id="grooveApplyBtn"') &&
+  html.includes("applyGrooveTemplate(tracks, grooveSel.value)") &&
+  html.includes("🕺 Groove Template"));
+check("v3.0 six new sounds registered + categorized (123 total)",
+  Object.keys(FM.NEW_SOUNDS_V30).length === 6 &&
+  FM.SOUND_NAMES.length === 123 &&
+  ["funkkick","ghostsnare","slapbass","wahkeys","hornstab","vinylpop"]
+    .every(n => FM.SOUNDS[n] && typeof FM.SOUNDS[n].play === "function" &&
+      FM.SOUND_CATEGORIES.includes(FM.soundCategory(n))));
+{
+  const demo = FM.DEMO_SONGS.find(d => d.id === "groove-theory");
+  check("v3.0 Groove Theory demo exists (11 demos now)",
+    !!demo && FM.DEMO_SONGS.length === 11 && demo.genre === "Funk" &&
+    demo.bpm === 104 && demo.swing === 14);
+  const st = FM.demoToState(demo);
+  check("v3.0 Groove Theory uses the new sounds + melodies",
+    ["funkkick","ghostsnare","slapbass","wahkeys","hornstab","vinylpop"]
+      .every(n => st.tracks.some(t => t.sound === n)) &&
+    st.tracks.find(t => t.sound === "slapbass").melody === "walk" &&
+    st.swing === 14 && st.bpm === 104);
+  check("v3.0 every demo still builds a valid state",
+    FM.DEMO_SONGS.every(d => { const s2 = FM.demoToState(d);
+      return s2 && s2.tracks.length > 0 &&
+        s2.tracks.every(t => FM.SOUNDS[t.sound] && t.steps.length === 128); }));
+}
+check("v3.0 version strings bumped",
+  html.includes("v3.0") && html.includes("123 instruments") &&
+  html.includes("Groove Templates"));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
