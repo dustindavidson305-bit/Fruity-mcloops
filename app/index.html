@@ -268,7 +268,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 </div>
 
 <h1>🍊 <span class="fm1">FRUITY</span> <span class="fm2">McLOOPS</span></h1>
-<div class="tagline">Make beats • scratch songs • mix it all • v3.1</div>
+<div class="tagline">Make beats • scratch songs • mix it all • v3.2</div>
 <nav id="jumpNav">
   <a href="#seqPanel">1 🥁 Make a Beat</a><a href="#deckPanel">2 🎧 Scratch Decks</a>
   <a href="#cdjPanel">🎛️ DJ Decks</a>
@@ -410,7 +410,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
 <p class="sectionSub">Two Pioneer-style CDJ decks with a mixer in the middle, like the booth in your photos. Load a demo song or your current beat onto each deck, spin the big jog wheels, ride the tempo faders, hit hot cues and blend with the crossfader.</p>
 <div class="panel" id="cdjPanel" data-fold="closed">
   <h2>🎛️ DJ Decks — Deck A · Mixer · Deck B</h2>
-  <div class="note" style="margin-bottom:10px;">Deck A starts with Berlin 4AM and Deck B with Sunset Groove. Press PLAY on both, then drag the crossfader. Hold a jog wheel still to stop that deck like vinyl; drag it to scratch/nudge. Tempo changes speed <b>and</b> pitch, like a real CDJ/vinyl deck (no key-lock).</div>
+  <div class="note" style="margin-bottom:10px;">Deck A starts with Berlin 4AM and Deck B with Sunset Groove. Press PLAY on both, then drag the crossfader. Hold a jog wheel still to stop that deck like vinyl; drag it to scratch/nudge. Tempo normally changes speed <b>and</b> pitch like vinyl — tap <b>KEY LOCK</b> on a deck to change tempo while the pitch/key stays put (master tempo). Drag jog wheels backwards to scratch in reverse. In the mixer, <b>SPLIT CUE</b> puts the cue deck in your left ear and the master in your right (wired headphones + splitter).</div>
   <div class="cdjBooth" id="cdjBooth"></div>
 </div>
 
@@ -439,17 +439,21 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   <div class="grid2" style="margin-top:8px;">
     <div class="ctl"><label class="lbl">Pitch (semitones) <span class="val" id="voicePitchVal">+12</span></label>
       <input type="range" id="voicePitch" min="-12" max="12" step="1" value="12"></div>
-    <div class="ctl"><label class="lbl">Speed <span class="val" id="voiceSpeedVal">100%</span></label>
+    <div class="ctl"><label class="lbl">Speed (pitch stays) <span class="val" id="voiceSpeedVal">100%</span></label>
       <input type="range" id="voiceSpeed" min="50" max="200" step="5" value="100"></div>
+    <div class="ctl"><label class="lbl">Autotune strength <span class="val" id="voiceStrengthVal">100%</span></label>
+      <input type="range" id="voiceStrength" min="0" max="100" step="5" value="100"></div>
+    <div class="ctl"><label class="lbl">Autotune retune speed <span class="val" id="voiceRetuneVal">70%</span></label>
+      <input type="range" id="voiceRetune" min="0" max="100" step="5" value="70"></div>
   </div>
   <div class="rowflex" style="margin-top:6px;">
     <button id="voiceSaveBtn">⬇ SAVE AS WAV</button>
     <button id="voiceToSoundsBtn">🎧 ADD TO MY SOUNDS (use in beat)</button>
     <button id="voiceToDeckABtn">💿 LOAD ON DJ DECK A</button>
     <button id="voiceToDeckBBtn">💿 LOAD ON DJ DECK B</button>
-    <button id="voiceLiveBtn">🎙 LIVE FX MONITOR</button>
+    <button id="voiceLiveBtn">🎙 LIVE VOICE (PITCH + FX)</button>
   </div>
-  <div class="note" style="margin-top:8px;">Honest limits: pitch and speed move together like speeding up/slowing down a recording (no studio time-stretch), so Chipmunk is shorter and Demon is longer. Autotune here detects your main sung note and snaps the whole take toward the nearest note in the key — sing one clear note/line for the best robot-pop effect; it is not per-note studio autotune. Live FX monitor plays your mic through distortion/ring-mod/delay only (no live pitch shift) — <b>use headphones</b> or it will feedback.</div>
+  <div class="note" style="margin-top:8px;">Pitch and speed are now independent (real time-stretch): Chipmunk keeps your timing, Slow-Mo keeps your pitch unless you move both sliders. Autotune works per note — it tracks your pitch frame by frame and snaps each note toward the key; strength = how hard, retune speed = how fast (max both = hard robot-pop). Live Voice pitch-shifts your mic in real time with the preset — <b>use headphones</b> or it will feedback. Extreme settings can warble a bit; that's the granular stretch, same trade-off as pro gear.</div>
 </div>
 
 <div class="sectionHead">3 · 🎹 Sounds &amp; Instruments — pick what each track plays</div>
@@ -683,7 +687,7 @@ details.chanStrip .chanBody{padding:4px 12px 12px;border-top:1px solid var(--lin
   </div>
 </div>
 
-<div class="note" style="text-align:center;">Fruity McLoops v3.1 — new: 🎤 Voice Changer (record, chipmunk/demon/robot/autotune, save or load onto a deck) and 🎛️ DJ Decks, a CDJ-style booth (two jog-wheel decks + centre mixer with 3-band EQ, channel faders, crossfader, hot cues, beat loops and SYNC) that plays demo songs and your current beat. Plus 🕺 Groove Templates and 123 sounds. All sounds made live in the app. 🍊</div>
+<div class="note" style="text-align:center;">Fruity McLoops v3.2 — new: 🔒 KEY LOCK / master tempo on the DJ decks (tempo without pitch change), reverse scratching, split-cue (cue left ear / master right), independent voice pitch + speed, per-note autotune with strength + retune controls, and live mic pitch shift. Plus 🎛️ DJ Decks, 🎤 Voice Changer, 🕺 Groove Templates and 123 sounds. All sounds made live in the app. 🍊</div>
 
 <input type="file" id="mp3File" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" class="hidden">
 <input type="file" id="projFile" accept=".json,application/json" class="hidden">
@@ -3210,6 +3214,189 @@ function detectPitchAutocorr(samples, sampleRate){
   return sampleRate / bestPeriod;
 }
 
+/* ---------- v3.2: WSOLA time-stretch / pitch-shift / per-note autotune ----------
+   Pure DSP on Float32Array channel data (testable headlessly).
+   wsolaTimeStretch: stretch>1 = longer/slower, pitch preserved.
+   pitchShiftChannels: semitones, duration preserved.
+   speedChangeChannels: speed>1 = faster/shorter, pitch preserved. */
+function wsolaTimeStretch(channels, sampleRate, stretch, grainSize){
+  stretch = clamp(+stretch || 1, 0.25, 4);
+  if (!channels || !channels.length || !channels[0].length) return [new Float32Array(0)];
+  const inLen = channels[0].length;
+  if (Math.abs(stretch - 1) < 0.001) return channels.map(c => Float32Array.from(c));
+  const G = grainSize || 2048, synHop = G >> 2, tol = synHop >> 1;
+  const outLen = Math.round(inLen * stretch);
+  const out = channels.map(() => new Float32Array(outLen + G));
+  const norm = new Float32Array(outLen + G);
+  const win = new Float32Array(G);
+  for (let i = 0; i < G; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (G - 1));
+  const mono = new Float32Array(inLen);
+  for (const c of channels) for (let i = 0; i < inLen; i++) mono[i] += c[i] / channels.length;
+  let outPos = 0;
+  while (outPos < outLen){
+    const ideal = Math.round(outPos / stretch);
+    let best = ideal;
+    if (outPos > 0 && ideal > 0){
+      const corrLen = Math.min(1024, G - synHop);
+      let bestScore = -Infinity;
+      const lo = Math.max(0, ideal - tol), hi = Math.min(inLen - 1, ideal + tol);
+      for (let cand = lo; cand <= hi; cand += 2){
+        let s = 0;
+        for (let i = 0; i < corrLen; i += 2) s += out[0][outPos + i] * (mono[cand + i] || 0);
+        if (s > bestScore){ bestScore = s; best = cand; }
+      }
+    }
+    for (let ch = 0; ch < channels.length; ch++){
+      const src = channels[ch], dst = out[ch];
+      for (let i = 0; i < G; i++){
+        const s = best + i;
+        if (s >= 0 && s < inLen) dst[outPos + i] += src[s] * win[i];
+      }
+    }
+    for (let i = 0; i < G; i++) norm[outPos + i] += win[i];
+    outPos += synHop;
+  }
+  return out.map(dst => {
+    const r = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) r[i] = norm[i] > 0.001 ? dst[i] / norm[i] : dst[i];
+    return r;
+  });
+}
+function resampleChannels(channels, rate){
+  rate = clamp(+rate || 1, 0.125, 8);
+  const inLen = channels[0].length, outLen = Math.max(1, Math.round(inLen / rate));
+  return channels.map(src => {
+    const r = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++){
+      const p = i * rate, i0 = Math.floor(p), f = p - i0;
+      r[i] = (src[i0] || 0) * (1 - f) + (src[i0 + 1] || 0) * f;
+    }
+    return r;
+  });
+}
+function pitchShiftChannels(channels, sampleRate, semitones){
+  const ratio = Math.pow(2, clamp(+semitones || 0, -12, 12) / 12);
+  if (Math.abs(ratio - 1) < 0.001) return channels.map(c => Float32Array.from(c));
+  return wsolaTimeStretch(resampleChannels(channels, ratio), sampleRate, ratio, 2048);
+}
+function speedChangeChannels(channels, sampleRate, speed){
+  speed = clamp(+speed || 1, 0.25, 4);
+  if (Math.abs(speed - 1) < 0.001) return channels.map(c => Float32Array.from(c));
+  return wsolaTimeStretch(channels, sampleRate, 1 / speed, 2048);
+}
+/* Per-note autotune plan: pitch-detect every hop, snap each voiced frame
+   toward the nearest scale note. strength 0..1 = how far to snap,
+   retune 0..1 = how fast correction follows note changes (1 = hard snap). */
+function autotunePlan(samples, sampleRate, keyRoot, scaleId, strength, retune){
+  const hop = 1024, frame = 2048;
+  strength = clamp(strength == null ? 1 : +strength, 0, 1);
+  const alpha = clamp(0.08 + clamp(retune == null ? 0.7 : +retune, 0, 1) * 0.92, 0.05, 1);
+  const frames = [];
+  let smoothed = 0, voiced = 0;
+  const nFrames = Math.max(1, Math.ceil(samples.length / hop));
+  for (let i = 0; i < nFrames; i++){
+    const start = i * hop;
+    const seg = samples.subarray ? samples.subarray(start, Math.min(samples.length, start + frame))
+                                 : samples.slice(start, start + frame);
+    const freq = seg.length >= 1024 ? detectPitchAutocorr(seg, sampleRate) : null;
+    let midi = null, snapped = null, target = 0;
+    if (freq){
+      midi = freqToMidi(freq);
+      snapped = snapMidiToScale(midi, keyRoot, scaleId);
+      target = clamp((snapped - midi) * strength, -6, 6);
+      voiced++;
+    }
+    smoothed += (target - smoothed) * alpha;
+    frames.push({ freq: freq, midi: midi, snapped: snapped, correction: smoothed });
+  }
+  return { hop: hop, frames: frames, voicedFrames: voiced };
+}
+function autotuneChannels(channels, sampleRate, keyRoot, scaleId, strength, retune){
+  const inLen = channels[0].length;
+  const mono = new Float32Array(inLen);
+  for (const c of channels) for (let i = 0; i < inLen; i++) mono[i] += c[i] / channels.length;
+  const plan = autotunePlan(mono, sampleRate, keyRoot, scaleId, strength, retune);
+  const G = 2048, hop = 512;
+  const win = new Float32Array(G);
+  for (let i = 0; i < G; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (G - 1));
+  const out = channels.map(() => new Float32Array(inLen + G));
+  const norm = new Float32Array(inLen + G);
+  const corrAt = pos => {
+    const fi = clamp(pos / plan.hop, 0, plan.frames.length - 1);
+    const i0 = Math.floor(fi), f = fi - i0;
+    const a = plan.frames[i0].correction;
+    const b = plan.frames[Math.min(plan.frames.length - 1, i0 + 1)].correction;
+    return a * (1 - f) + b * f;
+  };
+  for (let pos = 0; pos < inLen; pos += hop){
+    const ratio = Math.pow(2, corrAt(pos + G / 2) / 12);
+    const centre = pos + G / 2;
+    for (let ch = 0; ch < channels.length; ch++){
+      const src = channels[ch], dst = out[ch];
+      for (let i = 0; i < G; i++){
+        const p = centre + (i - G / 2) * ratio;
+        const i0 = Math.floor(p), f = p - i0;
+        const v = (i0 >= 0 && i0 < inLen) ? src[i0] * (1 - f) + (src[i0 + 1] || 0) * f : 0;
+        dst[pos + i] += v * win[i];
+      }
+    }
+    for (let i = 0; i < G; i++) norm[pos + i] += win[i];
+  }
+  const result = out.map(dst => {
+    const r = new Float32Array(inLen);
+    for (let i = 0; i < inLen; i++) r[i] = norm[i] > 0.001 ? dst[i] / norm[i] : dst[i];
+    return r;
+  });
+  return { channels: result, plan: plan };
+}
+/* Real-time granular (delay-line) pitch shifter for live mic.
+   Two crossfading taps into a ring buffer; ~46ms latency at 44.1k. */
+class GranularPitchShifter {
+  constructor(sampleRate, semitones){
+    this.sr = sampleRate || 44100;
+    this.G = 2048;
+    this.buf = new Float32Array(16384);
+    this.w = 0; this.phase = 0;
+    this.setSemitones(semitones || 0);
+  }
+  setSemitones(st){ this.ratio = Math.pow(2, clamp(+st || 0, -12, 12) / 12); }
+  read(delay){
+    const n = this.buf.length;
+    let p = this.w - delay;
+    p = ((p % n) + n) % n;
+    const i0 = Math.floor(p), f = p - i0;
+    return this.buf[i0] * (1 - f) + this.buf[(i0 + 1) % n] * f;
+  }
+  process(input, output){
+    const G = this.G;
+    for (let i = 0; i < input.length; i++){
+      this.buf[this.w] = input[i];
+      this.phase -= (this.ratio - 1) / G;
+      this.phase -= Math.floor(this.phase);
+      const p1 = this.phase, p2 = (this.phase + 0.5) % 1;
+      const g1 = Math.sin(Math.PI * p1), g2 = Math.sin(Math.PI * p2);
+      output[i] = (this.read(p1 * G + 1) * g1 + this.read(p2 * G + 1) * g2) * 0.9;
+      this.w = (this.w + 1) % this.buf.length;
+    }
+    return output;
+  }
+}
+function reverseChannels(channels){
+  return channels.map(c => {
+    const r = new Float32Array(c.length);
+    for (let i = 0; i < c.length; i++) r[i] = c[c.length - 1 - i];
+    return r;
+  });
+}
+/* CDJ v3.2 pure mapping helpers */
+function cdjKeyLockStretch(tempoRate){ return tempoRate > 0 ? 1 / tempoRate : 1; }
+function cdjKeyLockOffset(pos, tempoRate){ return tempoRate > 0 ? pos / tempoRate : pos; }
+function cdjReverseOffset(pos, dur){ return clamp(dur - pos, 0, Math.max(0, dur)); }
+function cdjSplitPan(isCueDeck, splitOn, anyCue){
+  if (!splitOn || !anyCue) return 0;
+  return isCueDeck ? -1 : 1;
+}
+
 /* Headless test hooks (no effect in the browser). */
 if (typeof module !== "undefined" && module.exports){
   module.exports = { clamp, fmtTime, stepsToString, stringToSteps, pattern,
@@ -3262,7 +3449,10 @@ if (typeof module !== "undefined" && module.exports){
     CDJ_TEMPO_RANGE, cdjTempoRate, cdjEffectiveBpm, cdjSyncPct,
     cdjCrossfade, cdjHotCuePos, cdjBeatLoop, cdjWrapPos,
     VOICE_PRESETS, voicePresetById, voicePitchRate, VOICE_SCALES,
-    snapMidiToScale, freqToMidi, autotuneRate, detectPitchAutocorr };
+    snapMidiToScale, freqToMidi, autotuneRate, detectPitchAutocorr,
+    wsolaTimeStretch, resampleChannels, pitchShiftChannels, speedChangeChannels,
+    autotunePlan, autotuneChannels, GranularPitchShifter, reverseChannels,
+    cdjKeyLockStretch, cdjKeyLockOffset, cdjReverseOffset, cdjSplitPan };
 }
 </script>
 <script>
@@ -5282,7 +5472,7 @@ async function grabSampleUrl(){
    then plays it CDJ-style: jog scratch, tempo fader, hot cues,
    beat loops, 3-band EQ, channel faders, crossfader, SYNC.
    ============================================================ */
-const cdj = { bus: null, analyser: null, xf: 0, decks: [] };
+const cdj = { bus: null, analyser: null, xf: 0, decks: [], splitCue: false };
 function cdjEnsureBus(){
   ensureCtx();
   if (cdj.bus) return;
@@ -5293,12 +5483,53 @@ function cdjEnsureBus(){
   cdjApplyMixer();
 }
 function cdjBuildChain(d){
+  const input = ctx.createGain();
   const eqLow = ctx.createBiquadFilter(); eqLow.type = "lowshelf"; eqLow.frequency.value = 200;
   const eqMid = ctx.createBiquadFilter(); eqMid.type = "peaking"; eqMid.frequency.value = 1000; eqMid.Q.value = 0.9;
   const eqHigh = ctx.createBiquadFilter(); eqHigh.type = "highshelf"; eqHigh.frequency.value = 4000;
   const chan = ctx.createGain(), xf = ctx.createGain();
-  eqLow.connect(eqMid); eqMid.connect(eqHigh); eqHigh.connect(chan); chan.connect(xf); xf.connect(cdj.bus);
-  d.chain = { eqLow, eqMid, eqHigh, chan, xf };
+  const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+  input.connect(eqLow);
+  eqLow.connect(eqMid); eqMid.connect(eqHigh); eqHigh.connect(chan);
+  chan.connect(xf); xf.connect(pan); pan.connect(cdj.bus);
+  d.chain = { input, eqLow, eqMid, eqHigh, chan, xf, pan };
+}
+function cdjBufferChannels(buf){
+  const chans = [];
+  for (let ch = 0; ch < Math.min(2, buf.numberOfChannels); ch++)
+    chans.push(Float32Array.from(buf.getChannelData(ch)));
+  if (chans.length === 1) chans.push(Float32Array.from(chans[0]));
+  return chans;
+}
+function cdjMakeAudioBuffer(channels, sampleRate){
+  const buf = ctx.createBuffer(channels.length, channels[0].length, sampleRate);
+  channels.forEach((c, i) => buf.getChannelData(i).set(c));
+  return buf;
+}
+/* Pre-render reversed buffer (reverse scratch) + clear key-lock render. */
+function cdjPrepareBuffers(d){
+  d.keyBuffer = null; d.keyRate = 1;
+  d.revBuffer = d.buffer ? cdjMakeAudioBuffer(reverseChannels(cdjBufferChannels(d.buffer)), d.buffer.sampleRate) : null;
+}
+/* KEY LOCK: WSOLA time-stretch the deck loop to the tempo fader rate so
+   pitch/key stays put. Re-rendered (debounced) when tempo moves. */
+async function cdjRenderKeyLock(d){
+  if (!d.buffer || !d.keyLock) { d.keyBuffer = null; return; }
+  const rate = cdjTempoRate(d.tempoPct);
+  if (Math.abs(rate - 1) < 0.001){ d.keyBuffer = null; d.keyRate = 1; return; }
+  status("Deck " + d.letter + ": rendering key-lock at " + (d.tempoPct >= 0 ? "+" : "") + d.tempoPct.toFixed(1) + "% …");
+  await new Promise(r => setTimeout(r, 10)); /* let the status paint */
+  const stretched = wsolaTimeStretch(cdjBufferChannels(d.buffer), d.buffer.sampleRate,
+    cdjKeyLockStretch(rate), 4096);
+  d.keyBuffer = cdjMakeAudioBuffer(stretched, d.buffer.sampleRate);
+  d.keyRate = rate;
+  if (d.playing && !d.scratch.active) cdjStartSource(d);
+  status("Deck " + d.letter + " key-locked — tempo " + (d.tempoPct >= 0 ? "+" : "") +
+    d.tempoPct.toFixed(1) + "%, pitch unchanged 🔒");
+}
+function cdjScheduleKeyLock(d){
+  if (d.keyTimer) clearTimeout(d.keyTimer);
+  d.keyTimer = setTimeout(() => { d.keyTimer = null; cdjRenderKeyLock(d); }, 300);
 }
 async function cdjRenderState(state){
   const bars = sanitizeLoopBars(state.loopBars || 4);
@@ -5342,11 +5573,35 @@ function cdjStartSource(d){
   cdjEnsureBus();
   cdjStopSource(d);
   const src = ctx.createBufferSource();
-  src.buffer = d.buffer; src.loop = true;
-  if (d.loop){ src.loopStart = d.loop.start; src.loopEnd = d.loop.end; }
-  src.playbackRate.value = Math.max(-2, cdjRate(d));
-  src.connect(d.chain.eqLow);
-  src.start(0, cdjWrapPos(d.pos, d.buffer.duration, d.loop));
+  const dur = d.buffer.duration;
+  src.loop = true;
+  if (d.scratch.active && d.scratchDir < 0 && d.revBuffer){
+    /* reverse scratch: play the pre-rendered reversed buffer forwards */
+    src.buffer = d.revBuffer;
+    if (d.loop){ src.loopStart = dur - d.loop.end; src.loopEnd = dur - d.loop.start; }
+    src.playbackRate.value = Math.abs(d.scratchRate);
+    src.connect(d.chain.input);
+    src.start(0, cdjReverseOffset(cdjWrapPos(d.pos, dur, d.loop), dur));
+  } else if (!d.scratch.active && d.keyLock && d.keyBuffer &&
+             Math.abs(d.keyRate - cdjTempoRate(d.tempoPct)) < 0.001){
+    /* key-lock: stretched buffer at rate 1, positions scaled by tempo rate */
+    src.buffer = d.keyBuffer;
+    if (d.loop){ src.loopStart = d.loop.start / d.keyRate; src.loopEnd = d.loop.end / d.keyRate; }
+    src.playbackRate.value = 1;
+    src.connect(d.chain.input);
+    src.start(0, cdjKeyLockOffset(cdjWrapPos(d.pos, dur, d.loop), d.keyRate));
+  } else {
+    src.buffer = d.buffer;
+    if (d.loop){ src.loopStart = d.loop.start; src.loopEnd = d.loop.end; }
+    src.playbackRate.value = clamp(cdjRate(d), -2, 3);
+    src.connect(d.chain.input);
+    src.start(0, cdjWrapPos(d.pos, dur, d.loop));
+  }
+  /* 6ms fade-in on every (re)start kills switch clicks */
+  const t = ctx.currentTime;
+  d.chain.input.gain.cancelScheduledValues(t);
+  d.chain.input.gain.setValueAtTime(0, t);
+  d.chain.input.gain.linearRampToValueAtTime(1, t + 0.006);
   d.source = src;
 }
 function cdjStopSource(d){
@@ -5380,7 +5635,8 @@ async function cdjLoad(d, value){
     const wasPlaying = d.playing;
     cdjStopSource(d);
     d.buffer = r.buffer; d.name = name; d.nativeBpm = state.bpm;
-    d.bars = r.bars; d.pos = 0; d.loop = null; d.tempoPct = 0;
+    d.bars = r.bars; d.pos = 0; d.loop = null; d.tempoPct = 0; d.scratchDir = 1;
+    cdjPrepareBuffers(d);
     if (d.els.tempo) d.els.tempo.value = 0;
     cdjDrawWave(d);
     if (wasPlaying) cdjStartSource(d);
@@ -5398,8 +5654,11 @@ function cdjApplyMixer(){
     d.chain.eqMid.gain.setTargetAtTime(eqDbFromSlider(d.eq.mid), t, 0.02);
     d.chain.eqHigh.gain.setTargetAtTime(eqDbFromSlider(d.eq.high), t, 0.02);
     d.chain.chan.gain.setTargetAtTime(d.chanVol / 100, t, 0.02);
-    const xf = (anyCue && !d.cueSolo) ? 0 : cdjCrossfade(d.side, cdj.xf);
+    const split = cdj.splitCue && anyCue;
+    const xf = (anyCue && !d.cueSolo && !split) ? 0 : cdjCrossfade(d.side, cdj.xf);
     d.chain.xf.gain.setTargetAtTime(xf, t, 0.02);
+    if (d.chain.pan.pan) d.chain.pan.pan.setTargetAtTime(
+      cdjSplitPan(d.cueSolo, cdj.splitCue, anyCue), t, 0.02);
   });
   const lbl = $("cdjXfVal");
   if (lbl) lbl.textContent = Math.abs(cdj.xf) < 0.08 ? "CENTER"
@@ -5433,6 +5692,7 @@ function cdjSyncUI(d){
   d.els.play.textContent = d.playing ? "⏸ PAUSE" : "▶ PLAY";
   d.els.play.classList.toggle("on", d.playing);
   d.els.cueSolo.classList.toggle("on", d.cueSolo);
+  if (d.els.keyLock) d.els.keyLock.classList.toggle("on", d.keyLock);
   d.els.loopBtns.forEach(b => b.classList.toggle("on",
     !!d.loop && +b.dataset.beats === d.loopBeats));
 }
@@ -5443,7 +5703,7 @@ function cdjDeckHTML(letter){
   '<span class="cdjTempoVal">+0.0%</span></div>' +
   '<canvas class="cdjWave" width="560" height="58"></canvas></div>' +
   '<div class="cdjJog"><div class="jogDot"></div><div class="jogLbl">' + letter + '</div></div>' +
-  '<div class="note" style="text-align:center;">Jog wheel — drag to scratch, hold still to stop the deck</div>' +
+  '<div class="note" style="text-align:center;">Jog wheel — drag to scratch (backwards works too), hold still to stop the deck</div>' +
   '<div class="cdjLoad" style="margin-top:10px;"><select class="cdjSel" aria-label="Track for Deck ' + letter + '"></select>' +
   '<button class="cdjLoadBtn">⏏ LOAD</button></div>' +
   '<div class="cdjBig"><button class="cdjCueBtn">CUE</button>' +
@@ -5454,8 +5714,9 @@ function cdjDeckHTML(letter){
   [1,2,4,8].map(b => '<button class="cdjLoopBtn" data-beats="' + b + '">' + b + ' BEAT' + (b > 1 ? "S" : "") + '</button>').join("") +
   '</div><div class="rowflex"><button class="small cdjLoopOff">LOOP OFF</button>' +
   '<button class="small cdjSyncBtn">🎯 SYNC TO OTHER DECK</button>' +
-  '<button class="small cdjCueSolo">🎧 CUE SOLO</button></div>' +
-  '<div class="ctl" style="margin-top:10px;"><label class="lbl">Tempo fader (±16%, speed + pitch) ' +
+  '<button class="small cdjCueSolo">🎧 CUE SOLO</button>' +
+  '<button class="small cdjKeyLock">🔒 KEY LOCK</button></div>' +
+  '<div class="ctl" style="margin-top:10px;"><label class="lbl">Tempo fader (±16%) ' +
   '<span class="val cdjTempoLbl">+0.0%</span></label>' +
   '<input type="range" class="cdjTempo" min="-16" max="16" step="0.1" value="0"></div>';
 }
@@ -5467,7 +5728,9 @@ function buildCdjUI(){
     nativeBpm: 0, bars: 4, pos: 0, playing: false, source: null, chain: null,
     tempoPct: 0, loop: null, loopBeats: 0, cueSolo: false, angle: 0,
     eq: { low: 0, mid: 0, high: 0 }, chanVol: 90,
-    scratch: { active: false, lastX: 0, lastT: 0 }, scratchRate: 0, els: {}
+    keyLock: false, keyBuffer: null, keyRate: 1, keyTimer: null, revBuffer: null,
+    scratch: { active: false, lastX: 0, lastT: 0 }, scratchRate: 0, scratchDir: 1,
+    scratchWasPlaying: false, els: {}
   }));
   const deckEls = cdj.decks.map(d => {
     const el = document.createElement("div");
@@ -5490,7 +5753,8 @@ function buildCdjUI(){
     '<div style="border-top:2px solid var(--line);padding-top:10px;margin-top:10px;">' +
     '<label class="lbl">Crossfader A ↔ B <span class="val" id="cdjXfVal">CENTER</span></label>' +
     '<div class="rowflex"><b>A</b><input type="range" id="cdjXfader" class="cdjXf" min="-100" max="100" value="0" style="flex:1;"><b>B</b></div>' +
-    '<div class="note">🎧 CUE SOLO on a deck mutes the other deck so you can preview it alone (a phone has one output, so true headphone cue is not possible).</div></div>';
+    '<div class="rowflex" style="margin-top:8px;"><button class="small" id="cdjSplitCue">🎧 SPLIT CUE: OFF</button></div>' +
+    '<div class="note">🎧 CUE SOLO mutes the other deck. SPLIT CUE instead pans the cue deck to your LEFT ear and the master to your RIGHT — use wired headphones (a splitter helps) so you can preview one deck while the other plays out.</div></div>';
   booth.appendChild(deckEls[0]); booth.appendChild(mixer); booth.appendChild(deckEls[1]);
 
   cdj.decks.forEach((d, di) => {
@@ -5498,6 +5762,7 @@ function buildCdjUI(){
     d.els = { name: q(".cdjName"), bpm: q(".cdjBpm"), time: q(".cdjTime"),
       tempoVal: q(".cdjTempoVal"), tempoLbl: q(".cdjTempoLbl"), wave: q(".cdjWave"),
       jog: q(".cdjJog"), play: q(".cdjPlay"), cueSolo: q(".cdjCueSolo"),
+      keyLock: q(".cdjKeyLock"),
       tempo: q(".cdjTempo"), sel: q(".cdjSel"),
       loopBtns: Array.from(root.querySelectorAll(".cdjLoopBtn")) };
     const sel = d.els.sel;
@@ -5527,14 +5792,14 @@ function buildCdjUI(){
       const region = cdjBeatLoop(d.pos, beats, d.nativeBpm, d.buffer.duration);
       if (!region) return;
       d.loop = region; d.loopBeats = beats;
-      if (d.source){ d.source.loopStart = region.start; d.source.loopEnd = region.end; }
-      if (d.pos < region.start || d.pos >= region.end) cdjSeek(d, region.start);
+      if (d.pos < region.start || d.pos >= region.end) d.pos = region.start;
+      if (d.playing) cdjStartSource(d);
       cdjSyncUI(d);
       status("Deck " + d.letter + ": " + beats + "-beat loop on.");
     }));
     q(".cdjLoopOff").addEventListener("click", () => {
       d.loop = null; d.loopBeats = 0;
-      if (d.source){ d.source.loopStart = 0; d.source.loopEnd = d.buffer ? d.buffer.duration : 0; }
+      if (d.playing) cdjStartSource(d);
       cdjSyncUI(d);
     });
     q(".cdjSyncBtn").addEventListener("click", () => {
@@ -5544,6 +5809,7 @@ function buildCdjUI(){
       const pct = cdjSyncPct(target, d.nativeBpm);
       if (pct == null){ status("Deck " + d.letter + " can't reach " + target.toFixed(1) + " BPM within ±16% — pick closer tempos."); return; }
       d.tempoPct = pct; d.els.tempo.value = pct;
+      if (d.keyLock) cdjScheduleKeyLock(d);
       /* phase-align to the other deck's bar position */
       const frac = (other.pos / other.buffer.duration * other.bars) % 1;
       const barDur = d.buffer.duration / d.bars;
@@ -5555,9 +5821,19 @@ function buildCdjUI(){
     d.els.cueSolo.addEventListener("click", () => {
       d.cueSolo = !d.cueSolo; cdjEnsureBus(); cdjApplyMixer(); cdjSyncUI(d);
     });
+    d.els.keyLock.addEventListener("click", () => {
+      d.keyLock = !d.keyLock; cdjEnsureBus(); cdjSyncUI(d);
+      if (d.keyLock){ cdjRenderKeyLock(d); }
+      else {
+        d.keyBuffer = null;
+        if (d.playing && !d.scratch.active) cdjStartSource(d);
+        status("Deck " + d.letter + " key lock OFF — tempo moves pitch like vinyl.");
+      }
+    });
     d.els.tempo.addEventListener("input", () => {
       d.tempoPct = +d.els.tempo.value;
-      if (d.source && !d.scratch.active)
+      if (d.keyLock) cdjScheduleKeyLock(d);
+      else if (d.source && !d.scratch.active)
         d.source.playbackRate.setTargetAtTime(cdjTempoRate(d.tempoPct), ctx.currentTime, 0.02);
       cdjSyncUI(d);
     });
@@ -5566,9 +5842,11 @@ function buildCdjUI(){
       if (!d.buffer){ status("Load something on CDJ Deck " + d.letter + " first."); return; }
       ensureCtx(); e.preventDefault();
       jog.setPointerCapture && jog.setPointerCapture(e.pointerId);
-      d.scratch.active = true; d.scratchRate = 0;
+      d.scratch.active = true; d.scratchRate = 0; d.scratchDir = 1;
+      d.scratchWasPlaying = d.playing;
       d.scratch.lastX = e.clientX; d.scratch.lastT = performance.now();
       jog.classList.add("scratching");
+      if (!d.source) cdjStartSource(d); /* vinyl-style: scratch even when paused */
       if (d.source) d.source.playbackRate.setTargetAtTime(0, ctx.currentTime, 0.01);
     });
     jog.addEventListener("pointermove", e => {
@@ -5579,12 +5857,17 @@ function buildCdjUI(){
       d.angle += dx * 1.8;
       const inst = clamp((dx / dt) * 1.5, -2, 3);
       d.scratchRate = clamp(d.scratchRate * 0.4 + inst * 0.6, -2, 3);
-      if (d.source) d.source.playbackRate.setTargetAtTime(d.scratchRate, ctx.currentTime, 0.01);
+      /* direction flip -> swap to/from the reversed buffer at the same pos */
+      if (d.scratchRate < -0.08 && d.scratchDir > 0){ d.scratchDir = -1; cdjStartSource(d); }
+      else if (d.scratchRate > 0.08 && d.scratchDir < 0){ d.scratchDir = 1; cdjStartSource(d); }
+      if (d.source) d.source.playbackRate.setTargetAtTime(
+        d.scratchDir < 0 ? Math.abs(d.scratchRate) : d.scratchRate, ctx.currentTime, 0.01);
     });
     const jogUp = () => {
       if (!d.scratch.active) return;
-      d.scratch.active = false; jog.classList.remove("scratching");
-      if (d.source) d.source.playbackRate.setTargetAtTime(cdjTempoRate(d.tempoPct), ctx.currentTime, 0.03);
+      d.scratch.active = false; d.scratchDir = 1; jog.classList.remove("scratching");
+      if (d.scratchWasPlaying) cdjStartSource(d); /* back to tempo/key-lock playback */
+      else cdjStopSource(d);
     };
     jog.addEventListener("pointerup", jogUp);
     jog.addEventListener("pointercancel", jogUp);
@@ -5605,6 +5888,14 @@ function buildCdjUI(){
   $("cdjXfader").addEventListener("input", e => {
     cdj.xf = +e.target.value / 100; cdjEnsureBus(); cdjApplyMixer();
   });
+  $("cdjSplitCue").addEventListener("click", () => {
+    cdj.splitCue = !cdj.splitCue; cdjEnsureBus(); cdjApplyMixer();
+    $("cdjSplitCue").textContent = cdj.splitCue ? "🎧 SPLIT CUE: ON" : "🎧 SPLIT CUE: OFF";
+    $("cdjSplitCue").classList.toggle("on", cdj.splitCue);
+    status(cdj.splitCue
+      ? "Split cue ON — tap CUE SOLO on a deck: that deck goes to your left ear, master to the right."
+      : "Split cue OFF — cue solo mutes the other deck again.");
+  });
   /* preload the two starter demos so PLAY works straight away */
   cdjLoad(cdj.decks[0], "berlin-4am");
   cdjLoad(cdj.decks[1], "sunset-groove");
@@ -5616,7 +5907,7 @@ function cdjTick(now){
   cdjLastT = now;
   cdj.decks.forEach(d => {
     if (!d.buffer || !d.els.jog) return;
-    if (d.playing){
+    if (d.playing || d.scratch.active){
       const rate = cdjRate(d);
       d.pos = cdjWrapPos(d.pos + dt * rate, d.buffer.duration, d.loop);
       if (!d.scratch.active) d.angle += dt * rate * 200;
@@ -5663,6 +5954,8 @@ function voiceSettings(){
     autotune: $("voiceAutotuneChk").checked,
     keyRoot: +$("voiceKeySel").value,
     scale: $("voiceScaleSel").value,
+    strength: +$("voiceStrength").value / 100,
+    retune: +$("voiceRetune").value / 100,
     distortion: preset.distortion, thicken: preset.thicken, ringMod: preset.ringMod,
     label: preset.label
   };
@@ -5671,6 +5964,8 @@ function voiceSyncLabels(){
   const st = voiceSettings();
   $("voicePitchVal").textContent = (st.pitch >= 0 ? "+" : "") + st.pitch;
   $("voiceSpeedVal").textContent = Math.round(st.speed * 100) + "%";
+  $("voiceStrengthVal").textContent = Math.round(st.strength * 100) + "%";
+  $("voiceRetuneVal").textContent = Math.round(st.retune * 100) + "%";
   if (voice.preset !== "custom"){
     $("voicePitch").value = st.pitch;
     $("voiceSpeed").value = Math.round(st.speed * 100);
@@ -5728,21 +6023,26 @@ async function voiceRender(){
   if (!voice.buffer){ status("Record your voice first."); return null; }
   ensureCtx();
   const st = voiceSettings();
-  let rate = voicePitchRate(st.pitch, st.speed);
   let note = "";
+  /* v3.2 DSP chain on raw samples: per-note autotune -> pitch shift
+     (duration preserved) -> speed change (pitch preserved). */
+  let chans = cdjBufferChannels(voice.buffer);
+  const bufSr = voice.buffer.sampleRate;
   if (st.autotune){
-    const f = voiceDetectMainPitch(voice.buffer);
-    if (f){
-      const corr = autotuneRate(f, st.keyRoot, st.scale);
-      rate *= corr;
-      note = " Detected ~" + Math.round(f) + " Hz, snapped toward " +
-        NOTE_NAMES[((st.keyRoot % 12) + 12) % 12] + " " + st.scale + ".";
-    } else note = " No clear sung note detected, so autotune left the pitch alone.";
+    const res = autotuneChannels(chans, bufSr, st.keyRoot, st.scale, st.strength, st.retune);
+    chans = res.channels;
+    note = res.plan.voicedFrames > 2
+      ? " Per-note autotune snapped " + res.plan.voicedFrames + " frames toward " +
+        NOTE_NAMES[((st.keyRoot % 12) + 12) % 12] + " " + st.scale + "."
+      : " No clear sung notes detected, so autotune left the pitch alone.";
   }
-  const sr = 44100, dur = voice.buffer.duration / rate + (st.thicken ? 0.7 : 0.1);
+  if (st.pitch) chans = pitchShiftChannels(chans, bufSr, st.pitch);
+  if (Math.abs(st.speed - 1) > 0.001) chans = speedChangeChannels(chans, bufSr, st.speed);
+  const processed = cdjMakeAudioBuffer(chans, bufSr);
+  const sr = 44100, dur = processed.duration + (st.thicken ? 0.7 : 0.1);
   const off = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
   const src = off.createBufferSource();
-  src.buffer = voice.buffer; src.playbackRate.value = rate;
+  src.buffer = processed; src.playbackRate.value = 1;
   let node = src;
   if (st.distortion){
     const shaper = off.createWaveShaper();
@@ -5787,10 +6087,47 @@ async function voiceToDeck(idx){
   cdjStopSource(d);
   d.buffer = buf; d.name = voiceSettings().label + " voice";
   d.nativeBpm = bpm; d.bars = 4; d.pos = 0; d.loop = null; d.loopBeats = 0; d.tempoPct = 0;
+  cdjPrepareBuffers(d);
   if (d.els.tempo) d.els.tempo.value = 0;
   cdjDrawWave(d); cdjSyncUI(d);
   status("Transformed voice loaded on DJ Deck " + d.letter + " — press its PLAY.");
   const panel = $("cdjPanel"); if (panel) panel.classList.remove("closed");
+}
+/* Live pitch-shift node: AudioWorklet if the WebView allows it,
+   ScriptProcessor fallback (same granular algorithm either way). */
+async function voiceMakePitchNode(semitones){
+  if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined"){
+    try {
+      const code = "const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));\n" +
+        GranularPitchShifter.toString() +
+        "\nclass FmPitch extends AudioWorkletProcessor{" +
+        "constructor(){super();this.sh=new GranularPitchShifter(sampleRate,0);" +
+        "this.port.onmessage=e=>{if(e.data&&e.data.semitones!=null)this.sh.setSemitones(e.data.semitones);};}" +
+        "process(inputs,outputs){const i=inputs[0],o=outputs[0];" +
+        "if(i&&i[0]&&o&&o[0]){this.sh.process(i[0],o[0]);" +
+        "for(let c=1;c<o.length;c++)o[c].set(o[0]);}return true;}}" +
+        "registerProcessor('fm-pitch',FmPitch);";
+      const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+      await Promise.race([ctx.audioWorklet.addModule(url),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("worklet timeout")), 2500))]);
+      URL.revokeObjectURL(url);
+      const node = new AudioWorkletNode(ctx, "fm-pitch");
+      node.port.postMessage({ semitones: semitones });
+      return { node: node, kind: "AudioWorklet",
+        setSemitones: st => node.port.postMessage({ semitones: st }) };
+    } catch(e){ /* fall through to ScriptProcessor */ }
+  }
+  const shifter = new GranularPitchShifter(ctx.sampleRate, semitones);
+  const node = ctx.createScriptProcessor(4096, 1, 1);
+  node.onaudioprocess = e => {
+    shifter.process(e.inputBuffer.getChannelData(0), e.outputBuffer.getChannelData(0));
+  };
+  return { node: node, kind: "ScriptProcessor",
+    setSemitones: st => shifter.setSemitones(st) };
+}
+function voiceLiveSemitones(){
+  const st = voiceSettings();
+  return st.pitch;
 }
 async function voiceToggleLive(){
   const btn = $("voiceLiveBtn"), st = $("voiceStatus");
@@ -5798,8 +6135,9 @@ async function voiceToggleLive(){
     voice.live.stream.getTracks().forEach(t => t.stop());
     try { voice.live.osc && voice.live.osc.stop(); } catch(e){}
     try { voice.live.src.disconnect(); } catch(e){}
-    voice.live = null; btn.textContent = "🎙 LIVE FX MONITOR";
-    st.textContent = "Live FX monitor off.";
+    try { voice.live.pitch.node.disconnect(); } catch(e){}
+    voice.live = null; btn.textContent = "🎙 LIVE VOICE (PITCH + FX)";
+    st.textContent = "Live voice off.";
     return;
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
@@ -5811,7 +6149,9 @@ async function voiceToggleLive(){
   ensureCtx();
   const preset = voicePresetById(voice.preset) || VOICE_PRESETS[0];
   const src = ctx.createMediaStreamSource(stream);
-  let node = src, osc = null;
+  const pitch = await voiceMakePitchNode(voiceLiveSemitones());
+  src.connect(pitch.node);
+  let node = pitch.node, osc = null;
   if (preset.distortion || voice.preset === "demon"){
     const shaper = ctx.createWaveShaper();
     shaper.curve = makeDistortionCurve(55); node.connect(shaper); node = shaper;
@@ -5832,9 +6172,11 @@ async function voiceToggleLive(){
     node.connect(delay); delay.connect(fb); fb.connect(delay);
     delay.connect(wet); wet.connect(N.master);
   }
-  voice.live = { stream: stream, src: src, osc: osc };
-  btn.textContent = "⏹ STOP LIVE FX";
-  st.textContent = "🎙 Live FX on (" + preset.label + " effects, no pitch shift) — headphones on to avoid feedback!";
+  voice.live = { stream: stream, src: src, osc: osc, pitch: pitch };
+  btn.textContent = "⏹ STOP LIVE VOICE";
+  st.textContent = "🎙 Live voice on — " + preset.label + " pitch (" +
+    (voiceLiveSemitones() >= 0 ? "+" : "") + voiceLiveSemitones() +
+    " semitones, " + pitch.kind + ") + FX. Change preset/pitch slider and it follows. Headphones on to avoid feedback!";
 }
 function buildVoiceUI(){
   const sel = $("voicePresetSel"); if (!sel) return;
@@ -5856,14 +6198,19 @@ function buildVoiceUI(){
       if (preset.scale) $("voiceScaleSel").value = preset.scale;
     }
     voice.transformed = null; voiceSyncLabels();
+    if (voice.live) voice.live.pitch.setSemitones(voiceLiveSemitones());
     status("Voice preset: " + (preset ? preset.label : voice.preset));
   });
   ["voicePitch", "voiceSpeed"].forEach(id => $(id).addEventListener("input", () => {
     if (voice.preset !== "custom"){ voice.preset = "custom"; sel.value = "custom"; }
     voice.transformed = null; voiceSyncLabels();
+    if (voice.live) voice.live.pitch.setSemitones(voiceLiveSemitones());
   }));
   ["voiceKeySel", "voiceScaleSel", "voiceAutotuneChk"].forEach(id =>
     $(id).addEventListener("change", () => { voice.transformed = null; }));
+  ["voiceStrength", "voiceRetune"].forEach(id => $(id).addEventListener("input", () => {
+    voice.transformed = null; voiceSyncLabels();
+  }));
   $("voiceRecBtn").addEventListener("click", voiceToggleRecord);
   $("voicePlayBtn").addEventListener("click", voicePlay);
   $("voiceSaveBtn").addEventListener("click", async () => {

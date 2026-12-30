@@ -139,7 +139,7 @@ v2.1's FX wiring expected but never rendered.
   mixer (3-band EQ + channel fader per deck, crossfader, master
   level meter, cue-solo preview). Each deck loads any demo song or
   your current beat, rendered to a seamless loop. Tempo moves speed
-  and pitch together, like vinyl/CDJ without key-lock.
+  and pitch together like vinyl, or hit KEY LOCK (v3.2) for master tempo.
 - **Voice Changer (v3.1)** — 🎤 the standalone Voice Changer +
   Autotune, built in: record from the mic, apply Normal / Chipmunk /
   Demon (distortion + delay thickening) / Robot (ring-mod + one-note
@@ -147,10 +147,15 @@ v2.1's FX wiring expected but never rendered.
   pitch (±12 semitones) and speed (0.5–2×) sliders, autotune key
   (12 keys) + scale (Major/Minor/Chromatic/One-note). Play it back,
   save as WAV, add it to My Sounds for the sequencer, load it onto
-  DJ Deck A/B, or monitor live FX through the mic. Limits: pitch and
-  speed move together (no time-stretch), autotune snaps the take's
-  main detected note toward the key (not per-note studio autotune),
-  and live mode is FX-only (no live pitch shift; use headphones).
+  DJ Deck A/B, or monitor live through the mic.
+- **Key-lock + real DSP (v3.2)** — 🔒 WSOLA time-stretch engine:
+  KEY LOCK (master tempo) per CDJ deck changes tempo ±16% with pitch
+  unchanged, reverse scratching via pre-rendered reversed buffers,
+  split-cue (cue deck left ear / master right, wired headphones),
+  voice pitch and speed fully independent, per-note autotune
+  (frame-by-frame pitch tracking, strength + retune-speed controls),
+  and live mic pitch shift (AudioWorklet, ScriptProcessor fallback).
+  Extreme settings can warble slightly — the usual granular trade-off.
 
 ## Get it
 

@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v3.1 in-app version text is 3.1",
-  html.includes("v3.1") && html.includes("Fruity McLoops v3.1") &&
-  html.includes("mix it all • v3.1"));
+check("v3.2 in-app version text is 3.2",
+  html.includes("v3.2") && html.includes("Fruity McLoops v3.2") &&
+  html.includes("mix it all • v3.2"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -763,9 +763,9 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v3.1 PWA cache bumped to v3.1",
+check("v3.2 PWA cache bumped to v3.2",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v3.1"));
+    .includes("fruity-mcloops-v3.2"));
 
 /* ---------- v2.5: step velocity ---------- */
 check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
@@ -957,8 +957,8 @@ check("v2.6 scheduler + WAV export apply chance and humanize",
 check("v2.6 Human slider per track + bar tools carry prob",
   html.includes('"Human"') && html.includes("copyBarProb(tr.prob") &&
   html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
-check("v3.1 version text updated",
-  html.includes("v3.1</div>") && html.includes("Fruity McLoops v3.1"));
+check("v3.2 version text updated",
+  html.includes("v3.2</div>") && html.includes("Fruity McLoops v3.2"));
 
 
 /* ---------- v2.7: beginner layout reorganization ---------- */
@@ -1271,7 +1271,7 @@ check("v3.0 six new sounds registered + categorized (123 total)",
         s2.tracks.every(t => FM.SOUNDS[t.sound] && t.steps.length === 128); }));
 }
 check("v3.0 version strings bumped",
-  html.includes("v3.1") && html.includes("123 instruments") &&
+  html.includes("v3.2") && html.includes("123 instruments") &&
   html.includes("Groove Templates"));
 
 /* ---------- v3.1: CDJ DJ decks ---------- */
@@ -1351,11 +1351,103 @@ check("v3.1 voice UI exists (record/play/presets/deck load/live)",
   html.includes('id="voicePanel"') && html.includes('id="voiceRecBtn"') &&
   html.includes('id="voicePresetSel"') && html.includes("buildVoiceUI()") &&
   html.includes("voiceRender") && html.includes("LOAD ON DJ DECK A") &&
-  html.includes("ADD TO MY SOUNDS") && html.includes("LIVE FX MONITOR") &&
+  html.includes("ADD TO MY SOUNDS") && html.includes("LIVE VOICE (PITCH + FX)") &&
   html.includes("Microphone permission denied"));
 check("v3.1 voice section after CDJ decks, before sounds",
   html.indexOf('id="cdjPanel"') < html.indexOf('id="voicePanel"') &&
   html.indexOf('id="voicePanel"') < html.indexOf('id="libPanel"'));
+
+
+/* ---------- v3.2: key-lock / WSOLA / per-note autotune / live pitch ---------- */
+{
+  const sr = 44100;
+  const sine = (f, sec) => { const x = new Float32Array(Math.round(sr * sec));
+    for (let i = 0; i < x.length; i++) x[i] = Math.sin(2 * Math.PI * f * i / sr) * 0.6; return x; };
+  const estFreq = (x, a, b) => { let c = 0;
+    for (let i = a + 1; i < b; i++) if (x[i - 1] <= 0 && x[i] > 0) c++;
+    return c / ((b - a) / sr); };
+  const mid = x => estFreq(x, Math.floor(x.length * 0.3), Math.floor(x.length * 0.9));
+
+  const stretched = FM.wsolaTimeStretch([sine(220, 1)], sr, 1.5);
+  check("v3.2 WSOLA stretch 1.5x: length grows, pitch stays 220Hz",
+    Math.abs(stretched[0].length / sr - 1.5) < 0.01 && Math.abs(mid(stretched[0]) - 220) < 8);
+  const keyLocked = FM.wsolaTimeStretch([sine(220, 2), sine(220, 2)], sr,
+    FM.cdjKeyLockStretch(1.16), 4096);
+  check("v3.2 key-lock +16% tempo: shorter loop, pitch unchanged",
+    Math.abs(keyLocked[0].length / sr - 2 / 1.16) < 0.01 &&
+    Math.abs(mid(keyLocked[0]) - 220) < 8 && keyLocked.length === 2);
+  check("v3.2 WSOLA identity + clamp guards",
+    FM.wsolaTimeStretch([sine(220, 0.2)], sr, 1)[0].length === Math.round(sr * 0.2) &&
+    FM.wsolaTimeStretch([new Float32Array(0)], sr, 2)[0].length === 0);
+  const up = FM.pitchShiftChannels([sine(220, 1)], sr, 12);
+  check("v3.2 voice pitch +12: 440Hz, duration preserved",
+    Math.abs(up[0].length / sr - 1) < 0.01 && Math.abs(mid(up[0]) - 440) < 14);
+  const down = FM.pitchShiftChannels([sine(440, 1)], sr, -12);
+  check("v3.2 voice pitch -12: 220Hz, duration preserved",
+    Math.abs(down[0].length / sr - 1) < 0.01 && Math.abs(mid(down[0]) - 220) < 8);
+  const slow = FM.speedChangeChannels([sine(220, 1)], sr, 0.6);
+  check("v3.2 voice speed 0.6x: longer, pitch stays 220Hz",
+    Math.abs(slow[0].length / sr - 1 / 0.6) < 0.02 && Math.abs(mid(slow[0]) - 220) < 8);
+  const fast = FM.speedChangeChannels([sine(220, 1)], sr, 1.6);
+  check("v3.2 voice speed 1.6x: shorter, pitch stays 220Hz",
+    Math.abs(fast[0].length / sr - 1 / 1.6) < 0.02 && Math.abs(mid(fast[0]) - 220) < 8);
+
+  /* per-note autotune: sharp A (~226Hz) then flat F (~340Hz), key C major */
+  const two = new Float32Array(sr);
+  for (let i = 0; i < sr / 2; i++) two[i] = Math.sin(2 * Math.PI * 226 * i / sr) * 0.6;
+  for (let i = sr / 2; i < sr; i++) two[i] = Math.sin(2 * Math.PI * 345 * i / sr) * 0.6;
+  const plan = FM.autotunePlan(two, sr, 0, "major", 1, 1);
+  check("v3.2 autotune plan tracks notes per frame",
+    plan.voicedFrames > 20 &&
+    plan.frames[8].correction < -0.2 &&               /* 226Hz pulled down to A 220 */
+    plan.frames[plan.frames.length - 4].correction > 0.12); /* 345Hz pushed up to F 349 */
+  const tuned = FM.autotuneChannels([two], sr, 0, "major", 1, 1);
+  const f1 = estFreq(tuned.channels[0], Math.floor(sr * 0.18), Math.floor(sr * 0.42));
+  const f2 = estFreq(tuned.channels[0], Math.floor(sr * 0.68), Math.floor(sr * 0.92));
+  check("v3.2 per-note autotune snaps both notes, length preserved",
+    tuned.channels[0].length === sr && Math.abs(f1 - 220) < 7 && Math.abs(f2 - 349.23) < 10);
+  const gentle = FM.autotunePlan(two, sr, 0, "major", 0.5, 1);
+  check("v3.2 autotune strength scales correction",
+    Math.abs(gentle.frames[8].correction) < Math.abs(plan.frames[8].correction) &&
+    Math.abs(gentle.frames[8].correction) > 0.05);
+  check("v3.2 autotune silence = no voiced frames, no crash",
+    FM.autotunePlan(new Float32Array(sr / 2), sr, 0, "major", 1, 1).voicedFrames === 0);
+
+  /* live granular pitch shifter */
+  const liveTest = st => {
+    const sh = new FM.GranularPitchShifter(sr, st);
+    const inp = sine(220, 1), out = new Float32Array(inp.length);
+    for (let i = 0; i < inp.length; i += 4096)
+      sh.process(inp.subarray(i, i + 4096), out.subarray(i, i + 4096));
+    return mid(out);
+  };
+  check("v3.2 live pitch shifter +12/-12/0 semitones",
+    Math.abs(liveTest(12) - 440) < 22 && Math.abs(liveTest(-12) - 110) < 10 &&
+    Math.abs(liveTest(0) - 220) < 8);
+  const sh2 = new FM.GranularPitchShifter(sr, 0);
+  sh2.setSemitones(7);
+  check("v3.2 live shifter ratio follows semitone change",
+    Math.abs(sh2.ratio - Math.pow(2, 7 / 12)) < 1e-9);
+
+  /* reverse scratch + split cue mapping */
+  const rev = FM.reverseChannels([Float32Array.from([1, 2, 3, 4])]);
+  check("v3.2 reverse buffer + offset mapping",
+    rev[0][0] === 4 && rev[0][3] === 1 &&
+    FM.cdjReverseOffset(2, 8) === 6 && FM.cdjReverseOffset(0, 8) === 8 &&
+    FM.cdjReverseOffset(9, 8) === 0);
+  check("v3.2 key-lock offset + split-cue pan mapping",
+    Math.abs(FM.cdjKeyLockOffset(4, 1.16) - 4 / 1.16) < 1e-9 &&
+    FM.cdjSplitPan(true, true, true) === -1 && FM.cdjSplitPan(false, true, true) === 1 &&
+    FM.cdjSplitPan(true, false, true) === 0 && FM.cdjSplitPan(true, true, false) === 0);
+}
+check("v3.2 UI: key lock, split cue, autotune sliders, live pitch",
+  html.includes("KEY LOCK") && html.includes("cdjRenderKeyLock") &&
+  html.includes("SPLIT CUE") && html.includes("cdjSplitCue") &&
+  html.includes("revBuffer") && html.includes("scratchDir") &&
+  html.includes('id="voiceStrength"') && html.includes('id="voiceRetune"') &&
+  html.includes("autotuneChannels") && html.includes("pitchShiftChannels") &&
+  html.includes("voiceMakePitchNode") && html.includes("AudioWorklet") &&
+  html.includes("createScriptProcessor"));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

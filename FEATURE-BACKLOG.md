@@ -5,6 +5,7 @@ off here, and add at least one new idea each week.
 
 ## To do
 
+- [ ] Formant preservation for voice pitch shift (chipmunk without the squeak, optional toggle).
 - [ ] Beat-matched transitions — one-tap auto-crossfade between CDJ
   decks that syncs tempo/phase then rides the crossfader over 8/16 beats.
 - [ ] More demo songs — keep growing the Downloads page (11 in v3.0).
@@ -17,6 +18,11 @@ off here, and add at least one new idea each week.
   (e.g. 50% Loose Funk) instead of all-or-nothing.
 
 ## Shipped
+
+- [x] v3.2 — 🔒 WSOLA DSP: key-lock/master tempo per CDJ deck,
+  reverse scratch (reversed buffers), split-cue panning, independent
+  voice pitch+speed, per-note autotune (strength/retune), live mic
+  pitch shift (AudioWorklet + ScriptProcessor fallback). 816 tests.
 
 - [x] v3.1 — 🎛️ DJ Decks: CDJ-style booth (Deck A · centre mixer ·
   Deck B) playing demo songs / current pattern as seamless rendered
