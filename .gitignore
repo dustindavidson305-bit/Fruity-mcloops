@@ -1,0 +1,13 @@
+
+# build artifacts
+fruity-mcloops.apk
+manual-build/*.apk
+manual-build/*.apk.idsig
+manual-build/*.jar
+manual-build/R.txt
+manual-build/sources.txt
+manual-build/classes/
+manual-build/compiled/
+manual-build/dex/
+manual-build/gen/
+manual-build/android/app/src/main/assets/

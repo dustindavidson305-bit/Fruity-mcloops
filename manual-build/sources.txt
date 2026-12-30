@@ -1,2 +1,0 @@
-"/home/hatch/workspace/fruity-mcloops/manual-build/android/app/src/main/java/com/delukz/fruitymcloops/MainActivity.java"
-"/home/hatch/workspace/fruity-mcloops/manual-build/gen/com/delukz/fruitymcloops/R.java"
