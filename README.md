@@ -131,6 +131,27 @@ v2.1's FX wiring expected but never rendered.
   pop — and an eleventh demo song, "Groove Theory" (funk), built
   from the new sounds.
 
+- **DJ Decks (v3.1)** — 🎛️ a CDJ-style booth modelled on a pro DJ
+  setup: two decks (big spinning jog wheels you can scratch/hold,
+  green LCD screens with track name, BPM, time/bar and waveform,
+  PLAY/CUE, hot-cue pads for bars 1–4, 1/2/4/8-beat loops,
+  ±16% tempo faders, SYNC with phase alignment) flanking a centre
+  mixer (3-band EQ + channel fader per deck, crossfader, master
+  level meter, cue-solo preview). Each deck loads any demo song or
+  your current beat, rendered to a seamless loop. Tempo moves speed
+  and pitch together, like vinyl/CDJ without key-lock.
+- **Voice Changer (v3.1)** — 🎤 the standalone Voice Changer +
+  Autotune, built in: record from the mic, apply Normal / Chipmunk /
+  Demon (distortion + delay thickening) / Robot (ring-mod + one-note
+  snap) / Deep / High / Slow-Mo / Fast / Autotune / Custom, with
+  pitch (±12 semitones) and speed (0.5–2×) sliders, autotune key
+  (12 keys) + scale (Major/Minor/Chromatic/One-note). Play it back,
+  save as WAV, add it to My Sounds for the sequencer, load it onto
+  DJ Deck A/B, or monitor live FX through the mic. Limits: pitch and
+  speed move together (no time-stretch), autotune snaps the take's
+  main detected note toward the key (not per-note studio autotune),
+  and live mode is FX-only (no live pitch shift; use headphones).
+
 ## Get it
 
 - **Android:** download `fruity-mcloops.apk` (build it yourself with the

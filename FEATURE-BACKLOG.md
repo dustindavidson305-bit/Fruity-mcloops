@@ -5,8 +5,8 @@ off here, and add at least one new idea each week.
 
 ## To do
 
-- [ ] Beat-matched transitions — deck-to-deck transitions that auto-match BPM
-  and phase (builds on the existing `syncRate` helper).
+- [ ] Beat-matched transitions — one-tap auto-crossfade between CDJ
+  decks that syncs tempo/phase then rides the crossfader over 8/16 beats.
 - [ ] More demo songs — keep growing the Downloads page (11 in v3.0).
 - [ ] More sounds / instruments — keep growing the synthesized library
   (123 sounds in v3.0, zero samples).
@@ -17,6 +17,17 @@ off here, and add at least one new idea each week.
   (e.g. 50% Loose Funk) instead of all-or-nothing.
 
 ## Shipped
+
+- [x] v3.1 — 🎛️ DJ Decks: CDJ-style booth (Deck A · centre mixer ·
+  Deck B) playing demo songs / current pattern as seamless rendered
+  loops; jog-wheel scratch/hold, LCD screens + waveform, PLAY/CUE,
+  hot cues (bars 1–4), 1/2/4/8-beat loops, ±16% tempo faders,
+  SYNC + phase align, 3-band EQ + channel faders, crossfader,
+  master meter, cue-solo. PWA cache bump.
+- [x] v3.1 — 🎤 Voice Changer integrated: mic record, 10 presets
+  (chipmunk/demon/robot/autotune…), pitch/speed sliders, autotune
+  key+scale with pitch detection, save WAV / add to My Sounds /
+  load onto DJ deck, live FX monitor.
 
 - [x] v3.0 — groove templates (🕺 six one-tap swing+humanize presets:
   Straight Techno, MPC Swing, Loose Funk, Boom Bap Bounce, Garage

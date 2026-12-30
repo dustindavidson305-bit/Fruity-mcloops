@@ -687,9 +687,9 @@ Object.keys(FM.NEW_SOUNDS_V23).forEach(n =>
     check("v2.3 new sound runs on stub ctx: " + n, ok);
   });
 }
-check("v3.0 in-app version text is 3.0",
-  html.includes("v3.0") && html.includes("Fruity McLoops v3.0") &&
-  html.includes("mix it all • v3.0"));
+check("v3.1 in-app version text is 3.1",
+  html.includes("v3.1") && html.includes("Fruity McLoops v3.1") &&
+  html.includes("mix it all • v3.1"));
 
 /* ---------- v2.4: echo-out on pause ---------- */
 check("v2.4 ECHO_OUT constants sane",
@@ -763,9 +763,9 @@ check("v2.4 melody UI has re-roll button + tap-to-cycle wiring",
   html.includes("rerollMelody(tr)") && html.includes("cycleStepDegree(tr, i)") &&
   html.includes("notesEdited") && html.includes("🎲") &&
   html.includes("Shift-click") && html.includes("contextmenu"));
-check("v2.9 PWA cache bumped to v2.9",
+check("v3.1 PWA cache bumped to v3.1",
   fs.readFileSync(path.join(__dirname, "..", "app", "sw.js"), "utf8")
-    .includes("fruity-mcloops-v2.9"));
+    .includes("fruity-mcloops-v3.1"));
 
 /* ---------- v2.5: step velocity ---------- */
 check("v2.5 velocity levels are soft 0.45 / normal 1 / accent 1.5",
@@ -957,8 +957,8 @@ check("v2.6 scheduler + WAV export apply chance and humanize",
 check("v2.6 Human slider per track + bar tools carry prob",
   html.includes('"Human"') && html.includes("copyBarProb(tr.prob") &&
   html.includes("fillLoopProb(tr.prob") && html.includes("clearBarProb(tr.prob"));
-check("v3.0 version text updated",
-  html.includes("v3.0</div>") && html.includes("Fruity McLoops v3.0"));
+check("v3.1 version text updated",
+  html.includes("v3.1</div>") && html.includes("Fruity McLoops v3.1"));
 
 
 /* ---------- v2.7: beginner layout reorganization ---------- */
@@ -1271,8 +1271,91 @@ check("v3.0 six new sounds registered + categorized (123 total)",
         s2.tracks.every(t => FM.SOUNDS[t.sound] && t.steps.length === 128); }));
 }
 check("v3.0 version strings bumped",
-  html.includes("v3.0") && html.includes("123 instruments") &&
+  html.includes("v3.1") && html.includes("123 instruments") &&
   html.includes("Groove Templates"));
+
+/* ---------- v3.1: CDJ DJ decks ---------- */
+check("v3.1 CDJ tempo rate + effective BPM",
+  FM.cdjTempoRate(0) === 1 && Math.abs(FM.cdjTempoRate(16) - 1.16) < 1e-9 &&
+  Math.abs(FM.cdjTempoRate(-16) - 0.84) < 1e-9 &&
+  Math.abs(FM.cdjTempoRate(99) - 1.16) < 1e-9 &&
+  Math.abs(FM.cdjEffectiveBpm(120, 10) - 132) < 1e-9 &&
+  FM.cdjEffectiveBpm(0, 10) === 0);
+check("v3.1 CDJ sync pct within range only",
+  Math.abs(FM.cdjSyncPct(132, 120) - 10) < 1e-9 &&
+  FM.cdjSyncPct(200, 100) === null && FM.cdjSyncPct(0, 120) === null &&
+  FM.cdjSyncPct(120, 0) === null);
+check("v3.1 CDJ crossfade equal-power A/B",
+  FM.cdjCrossfade("L", -1) === 1 && FM.cdjCrossfade("R", -1) === 0 &&
+  FM.cdjCrossfade("L", 1) < 1e-9 && FM.cdjCrossfade("R", 1) === 1 &&
+  Math.abs(FM.cdjCrossfade("L", 0) - Math.SQRT1_2) < 1e-9);
+check("v3.1 CDJ hot cues land on bar starts",
+  FM.cdjHotCuePos(0, 4, 8) === 0 && FM.cdjHotCuePos(1, 4, 8) === 2 &&
+  FM.cdjHotCuePos(3, 4, 8) === 6 && FM.cdjHotCuePos(9, 4, 8) === 6 &&
+  FM.cdjHotCuePos(2, 4, 0) === 0);
+{
+  const loop = FM.cdjBeatLoop(1.2, 4, 120, 8); /* beat = 0.5s */
+  check("v3.1 CDJ beat loop snaps to beat grid",
+    loop && loop.start === 1 && loop.end === 3 &&
+    FM.cdjBeatLoop(0, 1, 120, 8).end === 0.5 &&
+    FM.cdjBeatLoop(0, 4, 0, 8) === null);
+  check("v3.1 CDJ position wraps in loop and full track",
+    FM.cdjWrapPos(3.5, 8, loop) === 1.5 &&
+    FM.cdjWrapPos(0.5, 8, loop) === 2.5 &&
+    FM.cdjWrapPos(9, 8, null) === 1 &&
+    FM.cdjWrapPos(-1, 8, null) === 7);
+}
+check("v3.1 CDJ booth UI exists (panel, decks, mixer, wiring)",
+  html.includes('id="cdjPanel"') && html.includes('id="cdjBooth"') &&
+  html.includes("buildCdjUI()") && html.includes("cdjRenderState") &&
+  html.includes("cdjXfader") && html.includes("HOT ") &&
+  html.includes("SYNC TO OTHER DECK") && html.includes("CUE SOLO") &&
+  html.includes("My Beat (current pattern)") &&
+  html.includes("berlin-4am") && html.includes("sunset-groove"));
+check("v3.1 CDJ section sits after scratch decks, before sounds",
+  html.indexOf('id="deckPanel"') < html.indexOf('id="cdjPanel"') &&
+  html.indexOf('id="cdjPanel"') < html.indexOf('id="libPanel"'));
+
+/* ---------- v3.1: voice changer ---------- */
+check("v3.1 voice presets match standalone app (10 presets)",
+  FM.VOICE_PRESETS.length === 10 &&
+  FM.voicePresetById("chipmunk").pitch === 12 &&
+  FM.voicePresetById("demon").pitch === -12 &&
+  FM.voicePresetById("demon").distortion && FM.voicePresetById("demon").thicken &&
+  FM.voicePresetById("robot").ringMod && FM.voicePresetById("robot").scale === "single" &&
+  FM.voicePresetById("slowmo").speed === 0.6 &&
+  FM.voicePresetById("fast").speed === 1.6 &&
+  FM.voicePresetById("nope") === null);
+check("v3.1 voice pitch/speed rate math",
+  FM.voicePitchRate(0, 1) === 1 && FM.voicePitchRate(12, 1) === 2 &&
+  FM.voicePitchRate(-12, 1) === 0.5 &&
+  Math.abs(FM.voicePitchRate(0, 0.5) - 0.5) < 1e-9 &&
+  FM.voicePitchRate(99, 99) === 4);
+check("v3.1 autotune snaps midi to key/scale",
+  FM.snapMidiToScale(61, 0, "major") === 60 &&
+  FM.snapMidiToScale(66, 0, "major") === 65 &&
+  FM.snapMidiToScale(61, 0, "chromatic") === 61 &&
+  FM.snapMidiToScale(63, 0, "single") === 60 &&
+  FM.snapMidiToScale(70, 0, "minor") === 70 &&
+  Math.abs(FM.autotuneRate(440, 9, "single") - 1) < 1e-9 &&
+  FM.autotuneRate(0, 0, "major") === 1);
+{
+  const sr = 44100, tone = new Float32Array(sr / 2);
+  for (let i = 0; i < tone.length; i++) tone[i] = Math.sin(2 * Math.PI * 220 * i / sr) * 0.6;
+  const f = FM.detectPitchAutocorr(tone, sr);
+  check("v3.1 pitch detection finds 220Hz tone, silence is null",
+    f && Math.abs(f - 220) < 6 &&
+    FM.detectPitchAutocorr(new Float32Array(4096), sr) === null);
+}
+check("v3.1 voice UI exists (record/play/presets/deck load/live)",
+  html.includes('id="voicePanel"') && html.includes('id="voiceRecBtn"') &&
+  html.includes('id="voicePresetSel"') && html.includes("buildVoiceUI()") &&
+  html.includes("voiceRender") && html.includes("LOAD ON DJ DECK A") &&
+  html.includes("ADD TO MY SOUNDS") && html.includes("LIVE FX MONITOR") &&
+  html.includes("Microphone permission denied"));
+check("v3.1 voice section after CDJ decks, before sounds",
+  html.indexOf('id="cdjPanel"') < html.indexOf('id="voicePanel"') &&
+  html.indexOf('id="voicePanel"') < html.indexOf('id="libPanel"'));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
